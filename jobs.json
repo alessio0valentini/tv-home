@@ -1,11 +1,10 @@
 {
- "updated": "2026-11-29T20:43:52Z",
- "count": 6,
+ "updated": "2026-11-30T15:45:31Z",
+ "count": 7,
  "sources": {
   "fao": {
-   "ok": false,
-   "count": 1,
-   "error": "RuntimeError: FAO Taleo search (en): got 75 of 81 rows"
+   "ok": true,
+   "count": 2
   },
   "wfp": {
    "ok": true,
@@ -412,6 +411,56 @@
     "bae8ca5f60a500",
     "826a232abbc950",
     "fe941475a330f0"
+   ]
+  },
+  {
+   "id": "FAO-2602410",
+   "agency": "FAO",
+   "title": "Investigator (Grievances and Compliance)",
+   "grade": "P-3",
+   "location": "Rome, Italy",
+   "deadline": "2026-12-21",
+   "url": "https://jobs.fao.org/careersection/fao_external/jobdetail.ftl?job=2602410&lang=en",
+   "source": "fao",
+   "first_seen": "2026-11-30",
+   "qr": [
+    "fe3d71f3f8",
+    "82732d7a08",
+    "ba1be0b2e8",
+    "ba4c9302e8",
+    "ba7ee17ae8",
+    "82ac721a08",
+    "feaaaaabf8",
+    "006fde1800",
+    "96a3176d00",
+    "e8ff0e2628",
+    "07beda0138",
+    "a95b36fb80",
+    "67785d5e18",
+    "ec1c5c8738",
+    "da248b2ba8",
+    "05ad754c98",
+    "f3dd6c0768",
+    "583da72ad8",
+    "e79fcec578",
+    "95225e3bb0",
+    "0a3905fa90",
+    "85b68eaf48",
+    "a6949c4618",
+    "75c9b56c10",
+    "b66ccefe58",
+    "3839d4a318",
+    "b25ce746a8",
+    "61ed76d7c0",
+    "fea6578fa8",
+    "00c285b8c8",
+    "fe74005ad8",
+    "82a076b8f0",
+    "ba478eefc8",
+    "baa306c9a0",
+    "ba065285f8",
+    "822cbf5d00",
+    "feed0dfa18"
    ]
   }
  ]
