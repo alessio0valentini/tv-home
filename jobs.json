@@ -1,11 +1,10 @@
 {
- "updated": "2026-12-02T11:00:37Z",
- "count": 7,
+ "updated": "2026-12-03T03:59:42Z",
+ "count": 8,
  "sources": {
   "fao": {
-   "ok": false,
-   "count": 2,
-   "error": "RuntimeError: FAO Taleo search (fr_FR): got 25 of 27 rows"
+   "ok": true,
+   "count": 3
   },
   "wfp": {
    "ok": true,
@@ -41,9 +40,8 @@
    "count": 0
   },
   "ilo": {
-   "ok": false,
-   "count": 0,
-   "error": "RuntimeError: ILO: paging got 13 of 14 jobs for en_GB"
+   "ok": true,
+   "count": 0
   },
   "unops": {
    "ok": true,
@@ -463,6 +461,56 @@
     "ba065285f8",
     "822cbf5d00",
     "feed0dfa18"
+   ]
+  },
+  {
+   "id": "FAO-2602442",
+   "agency": "FAO",
+   "title": "Finance Officer (Accounting)",
+   "grade": "P-3",
+   "location": "Rome, Italy",
+   "deadline": "2026-12-23",
+   "url": "https://jobs.fao.org/careersection/fao_external/jobdetail.ftl?job=2602442&lang=en",
+   "source": "fao",
+   "first_seen": "2026-12-03",
+   "qr": [
+    "fe647fcbf8",
+    "82524ef208",
+    "bafaa7aae8",
+    "bad0e2c2e8",
+    "baf9fd0ae8",
+    "82c04afa08",
+    "feaaaaabf8",
+    "00d53d9000",
+    "be36d073e0",
+    "68cb7fe130",
+    "6761c670f8",
+    "48cd0e1808",
+    "5e9bd366f8",
+    "6860bf0900",
+    "c2754c37d8",
+    "88f7048b80",
+    "16307076a8",
+    "bc299fc950",
+    "ff7440fd98",
+    "281abdb588",
+    "3758c2e6e0",
+    "c0eaff6850",
+    "13158037d8",
+    "58418d8f98",
+    "42ad40c6b8",
+    "c19b372d20",
+    "8fad205ad8",
+    "b5f91710d8",
+    "af614bffe8",
+    "0088bd58c0",
+    "fe558e6ab8",
+    "82ba9538c8",
+    "bab249ffb8",
+    "baaf770eb8",
+    "bad946f438",
+    "82328fbe88",
+    "fe9e83c2f8"
    ]
   }
  ]
