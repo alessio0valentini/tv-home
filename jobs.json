@@ -1,10 +1,11 @@
 {
- "updated": "2026-12-04T05:21:29Z",
+ "updated": "2026-12-04T21:02:04Z",
  "count": 7,
  "sources": {
   "fao": {
-   "ok": true,
-   "count": 3
+   "ok": false,
+   "count": 3,
+   "error": "RuntimeError: FAO Taleo search (en): got 95 of 101 rows"
   },
   "wfp": {
    "ok": true,
@@ -40,8 +41,9 @@
    "count": 0
   },
   "ilo": {
-   "ok": true,
-   "count": 0
+   "ok": false,
+   "count": 0,
+   "error": "RuntimeError: ILO: paging got 21 of 22 jobs for en_GB"
   },
   "unops": {
    "ok": true,
