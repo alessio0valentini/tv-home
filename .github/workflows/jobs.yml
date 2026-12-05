@@ -1,6 +1,6 @@
 name: Update jobs
 
-# Reads the UN agencies' job sites and saves every open P-3 post in Rome to jobs.json,
+# Reads the UN agencies' job sites and saves every open P-3 and P-4 post in Rome or fully remote to jobs.json,
 # which the TV's home screen shows in the greeting card.
 on:
   schedule:
@@ -35,6 +35,6 @@ jobs:
           git add jobs.json
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           n=$(python3 -c 'import json; print(json.load(open("jobs.json"))["count"])')
-          git commit -q -m "Update jobs: $n open P-3 posts in Rome"
+          git commit -q -m "Update jobs: $n open posts"
           git pull -q --rebase origin main
           git push -q origin HEAD:main

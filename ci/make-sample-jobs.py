@@ -16,9 +16,10 @@ from scraper.jobs import qr_rows  # noqa: E402
 today = dt.date.today()
 
 
-def job(n, agency, title, days, new=False):
+def job(n, agency, title, days, new=False, grade="P-3", remote=False):
     url = f"https://example.org/jobs/{agency.lower().replace(' ', '-')}/{n}"
-    j = {"id": f"S-{n}", "agency": agency, "title": title, "grade": "P-3", "location": "Rome, Italy",
+    j = {"id": f"S-{n}", "agency": agency, "title": title, "grade": grade,
+         "location": "Remote" if remote else "Rome, Italy", "remote": remote,
          "deadline": (today + dt.timedelta(days=days)).isoformat() if days is not None else "",
          "url": url, "source": "sample", "first_seen": today.isoformat() if new else ""}
     qr = qr_rows(url)
@@ -29,6 +30,7 @@ def job(n, agency, title, days, new=False):
 
 def feed(jobs):
     return {"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "count": len(jobs),
+            "scope": "P3 e P4, a Roma o da remoto",
             "sources": {f"site{i}": {"ok": True, "count": 0} for i in range(11)}, "jobs": jobs}
 
 
@@ -36,15 +38,16 @@ def feed(jobs):
 # without; the card must show only the first kind.
 MATCHING = [
     job(1, "FAO", "Innovation Officer (Digital Agriculture)", 0, new=True),
-    job(2, "WFP", "Change Management Specialist", 1),
-    job(3, "Department of Economic and Social Affairs", "Strategic Planning Officer", 4),
-    job(4, "IFAD", "Programme Management Officer, Digital Transformation and Corporate Strategy for Rural Finance", 20),
-    job(5, "UNDP", "Strategy and Partnerships Specialist", None),
+    job(2, "WFP", "Change Management Specialist", 1, grade="P-4", remote=True),
+    job(3, "Department of Economic and Social Affairs", "Strategic Planning Officer", 4, grade="P-3/P-4"),
+    job(4, "IFAD", "Programme Management Officer, Digital Transformation and Corporate Strategy for Rural Finance", 20,
+        grade="P-4"),
+    job(5, "UNDP", "Strategy and Partnerships Specialist", None, remote=True),
 ]
 OTHERS = [
     job(6, "FAO", "Investigator", 3),
     job(7, "WFP", "Climate Change Officer", 5),
-    job(8, "UNICEF", "Supply Officer", 9),
+    job(8, "UNICEF", "Supply Officer", 9, grade="P-4", remote=True),
 ]
 
 out = sys.argv[1]

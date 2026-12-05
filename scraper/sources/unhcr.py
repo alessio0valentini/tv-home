@@ -23,7 +23,7 @@ import json
 import re
 import time
 
-from scraper.common import get_json, is_p3, is_rome, job, post_json
+from scraper.common import check_paging, get_json, is_grade, is_place, is_rome, job, place, post_json
 
 AGENCY = "UNHCR"
 
@@ -66,33 +66,31 @@ def list_postings():
             seen[p["externalPath"]] = p
         if len(seen) == before or len(seen) >= total:  # empty or repeated page: stop
             break
-    if not total:
-        raise RuntimeError("UNHCR Workday: site reports 0 open postings (site renamed or API changed?)")
-    if len(seen) < total:
-        raise RuntimeError(f"UNHCR Workday: paging got {len(seen)} of {total} postings")
+    check_paging("UNHCR Workday", len(seen), total)
     return list(seen.values())
 
 
 def fetch():
-    """Every currently open P-3 vacancy (incl. ranges like P-3/P-4) with duty station Rome."""
+    """Every currently open P-3 or P-4 vacancy with duty station Rome or fully remote."""
     out = []
     for p in list_postings():
         loc_text = p.get("locationsText") or ""
-        if not (is_rome(loc_text) or _MULTI.match(loc_text)):
+        if not (is_place(loc_text) or _MULTI.match(loc_text)):
             continue
         time.sleep(DELAY)
         info = get_json(API + p["externalPath"]).get("jobPostingInfo")
         if not info:
             raise RuntimeError(f"UNHCR Workday: no jobPostingInfo for {p['externalPath']}")
         locs = [info.get("location") or ""] + list(info.get("additionalLocations") or [])
-        rome = [l for l in locs if is_rome(l)]
-        if not rome:
+        # Workday's own "remote type" counts too, but only "Fully Remote" (not "Hybrid").
+        where = place(*locs, info.get("remoteType") or "")
+        if not where:
             continue
 
         text = _text(info.get("jobDescription"))
         m = _GRADE_LINE.search(text)
         cands = [m.group(1) if m else ""] + [b for b in p.get("bulletFields") or [] if _GRADE_CODE.match(b.strip())]
-        grade = next((unhcr_grade(g) for g in cands if is_p3(unhcr_grade(g))), "")
+        grade = next((unhcr_grade(g) for g in cands if is_grade(unhcr_grade(g))), "")
         if not grade:
             continue
 
@@ -105,7 +103,8 @@ def fetch():
             deadline = ""
 
         jid = (info.get("jobPostingId") or p["externalPath"]).rsplit("_", 1)[-1]  # e.g. JR2668926-1
-        out.append(job(AGENCY, jid, info.get("title") or p.get("title"), grade, rome[0], deadline,
+        out.append(job(AGENCY, jid, info.get("title") or p.get("title"), grade,
+                       next((l for l in locs if is_rome(l)), where), deadline,
                        info.get("externalUrl") or PUBLIC + p["externalPath"]))
     return out
 

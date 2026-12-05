@@ -8,10 +8,12 @@ JSON API (the one the public site itself uses):
 How we filter:
   * Rome   -> the "locations" facet value whose label is "Rome, Italy". The facet matches primary
               *and* additional locations of a posting.
-  * P-3    -> the structured "Grade" facet (parameter "Management_Level", value "P-3"). WFP often
-              does not repeat the grade in the description, so the facet is the reliable signal.
-              Ranges: postings graded P-2 or P-4 in Rome are also checked, and kept if the title
-              (or a "Grade:/Level:" line in the description) includes P-3, e.g. "P3/P4".
+  * remote -> the "Remote Type" facet (parameter "isRemote"), value "Fully Remote". "Hybrid" posts
+              still have a duty station, so they don't count.
+  * grade  -> the structured "Grade" facet (parameter "Management_Level", values "P-3", "P-4").
+              WFP often does not repeat the grade in the description, so the facet is the reliable
+              signal. Ranges: postings graded P-2 or P-5 are also checked, and kept if the title
+              (or a "Grade:/Level:" line in the description) gives a range with P-3 or P-4.
               Consultants (CST), service contracts (SC/SSA Lx), interns, NO-x and G-x have their
               own grade values, so they never match.
   * deadline -> "DEADLINE FOR APPLICATIONS <date>" at the top of the description; fallback is the
@@ -24,7 +26,7 @@ import json
 import re
 import time
 
-from scraper.common import get_json, is_p3, is_rome, job, post_json
+from scraper.common import REMOTE, WANTED_GRADES, get_json, is_remote, is_rome, job, post_json
 
 AGENCY = "WFP"
 
@@ -37,9 +39,9 @@ DELAY = 0.5          # seconds between requests
 
 LOCATION_FACET = "locations"
 GRADE_FACET = "Management_Level"   # shown as "Grade" on the site
+REMOTE_FACET = "isRemote"          # "Remote Type": Fully Present / Hybrid / Fully Remote
 
-_P3_GRADE = re.compile(r"^\s*P\s*-?\s*3\s*$", re.I)              # facet value exactly "P-3"
-_NEIGHBOUR_GRADE = re.compile(r"^\s*P\s*-?\s*[24]\s*$", re.I)   # P-2 / P-4 (possible P-3 ranges)
+_P_GRADE = re.compile(r"^\s*P\s*-?\s*(\d)\s*$", re.I)   # a facet value like "P-3"
 _GRADE_TOKEN = re.compile(
     r"(?<![A-Za-z])P\s*-?\s*(\d)(?:\s*(?:/|-|–|to|or)\s*P?\s*-?\s*(\d))?(?!\d)", re.I)
 _DESC_GRADE = re.compile(r"(?i)\b(?:grade|level)\b\s*(?:[:\-–]|is)?\s*(P\s*-?\s*\d[^.;<]{0,15})")
@@ -137,15 +139,13 @@ def _deadline(info, text):
 
 
 def _grade_label(text):
-    """'P-3' or a range like 'P-3/P-4' if text mentions one containing 3; '' if no P-3 in text."""
-    if not is_p3(text):
-        return ""
-    for m in _GRADE_TOKEN.finditer(text):
-        a, b = m[1], m[2]
-        if a == "3" or b == "3":
-            lo, hi = sorted((a, b or a))
-            return f"P-{lo}/P-{hi}" if lo != hi else "P-3"
-    return "P-3"
+    """'P-3', 'P-4' or a range like 'P-3/P-4' if text mentions a grade or range that includes a
+    wanted grade; '' otherwise."""
+    for m in _GRADE_TOKEN.finditer(text or ""):
+        lo, hi = sorted((int(m[1]), int(m[2] or m[1])))
+        if any(lo <= g <= hi for g in WANTED_GRADES):
+            return f"P-{lo}/P-{hi}" if lo != hi else f"P-{lo}"
+    return ""
 
 
 def _jr(posting):
@@ -167,7 +167,9 @@ def _detail(posting):
     return info
 
 
-def _location(info):
+def _location(info, where):
+    if where == REMOTE:
+        return REMOTE
     locs = [info.get("location") or ""] + list(info.get("additionalLocations") or [])
     rome = next((l for l in locs if is_rome(l) and "italy" in l.lower()), "Rome, Italy")
     others = len([l for l in locs if l and l != rome])
@@ -186,34 +188,48 @@ def fetch():
 
     rome_ids = [v["id"] for v in loc_values
                 if is_rome(v.get("descriptor")) and "italy" in v.get("descriptor", "").lower()]
-    if not rome_ids:
-        return []   # facets are healthy, there is simply no open job in Rome today
-    p3_ids = [v["id"] for v in grade_values if _P3_GRADE.match(v.get("descriptor") or "")]
-    nb_ids = [v["id"] for v in grade_values if _NEIGHBOUR_GRADE.match(v.get("descriptor") or "")]
+    # "Fully Remote" only: "Hybrid" still has a duty station.
+    remote_ids = [v["id"] for v in _facet_values(first.get("facets"), REMOTE_FACET) or []
+                  if is_remote(v.get("descriptor"))]
+    places = [(w, f) for w, f in (("Rome, Italy", {LOCATION_FACET: rome_ids}), (REMOTE, {REMOTE_FACET: remote_ids}))
+              if next(iter(f.values()))]
+    if not places:
+        return []   # facets are healthy, there is simply no open job in Rome or fully remote today
 
-    # 2) Rome postings graded P-3 (sure) and P-2/P-4 (only if title/description says P-3 range).
-    candidates = {}   # JR id -> (posting, grade label or None = decide from description)
-    if p3_ids:
-        _pause()
-        posts, _ = _search({LOCATION_FACET: rome_ids, GRADE_FACET: p3_ids})
-        for p in posts:
-            candidates.setdefault(_jr(p) or p.get("externalPath"),
-                                  (p, _grade_label(p.get("title")) or "P-3"))
-    if nb_ids:
-        _pause()
-        posts, _ = _search({LOCATION_FACET: rome_ids, GRADE_FACET: nb_ids})
-        for p in posts:
-            label = _grade_label(p.get("title"))
-            candidates.setdefault(_jr(p) or p.get("externalPath"), (p, label or None))
+    # Grade facet values: the wanted grades themselves, and their neighbours (P-2, P-5), which
+    # are only kept if the title or description gives a range that includes a wanted grade.
+    wanted, neighbours = [], []
+    for v in grade_values:
+        m = _P_GRADE.match(v.get("descriptor") or "")
+        if m and int(m[1]) in WANTED_GRADES:
+            wanted.append((f"P-{m[1]}", v["id"]))
+        elif m and any(abs(int(m[1]) - g) == 1 for g in WANTED_GRADES):
+            neighbours.append(v["id"])
+
+    # 2) Postings in Rome or fully remote, by grade.
+    candidates = {}   # JR id -> (posting, place, grade label or None = decide from description)
+    for where, place_facet in places:
+        for label, gid in wanted:
+            _pause()
+            posts, _ = _search({**place_facet, GRADE_FACET: [gid]})
+            for p in posts:
+                candidates.setdefault(_jr(p) or p.get("externalPath"),
+                                      (p, where, _grade_label(p.get("title")) or label))
+        if neighbours:
+            _pause()
+            posts, _ = _search({**place_facet, GRADE_FACET: neighbours})
+            for p in posts:
+                candidates.setdefault(_jr(p) or p.get("externalPath"),
+                                      (p, where, _grade_label(p.get("title")) or None))
 
     # 3) Detail page per candidate: requisition id, deadline, public URL.
     today = dt.date.today().isoformat()
     out = []
-    for key, (p, grade) in candidates.items():
+    for key, (p, where, grade) in candidates.items():
         _pause()
         info = _detail(p)
         text = _text(info.get("jobDescription"))
-        if grade is None:   # P-2/P-4 posting without grade in title: look for "Grade: P-3/P-4"
+        if grade is None:   # P-2/P-5 posting without grade in title: look for "Grade: P-2/P-3"
             m = _DESC_GRADE.search(text)
             grade = _grade_label(m.group(1)) if m else ""
             if not grade:
@@ -226,7 +242,7 @@ def fetch():
         jid = info.get("jobReqId") or _jr(p) or key
         url = info.get("externalUrl") or PUBLIC + p["externalPath"]
         out.append(job(AGENCY, jid, info.get("title") or p.get("title"), grade,
-                       _location(info), deadline, url))
+                       _location(info, where), deadline, url))
     return out
 
 

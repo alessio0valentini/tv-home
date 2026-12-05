@@ -1,7 +1,7 @@
 """Reader for Oracle Recruiting Cloud (ORC) "Candidate Experience" job sites.
 
 Used by undp.py. One paged list call returns every open requisition together with
-its primary and secondary locations; only Rome hits get a detail call, which holds
+its primary and secondary locations; only Rome and remote hits get a detail call, which holds
 the grade (a requisition flex field on UN tenants, sometimes only in the title)
 and the posting end date.
 
@@ -22,7 +22,7 @@ import time
 import urllib.parse
 from datetime import datetime, timedelta
 
-from scraper.common import get_json, is_p3, is_rome, job
+from scraper.common import REMOTE, check_paging, get_json, is_grade, is_remote, job, place
 
 PAGE = 100
 MAX_PAGES = 30
@@ -70,10 +70,7 @@ def list_requisitions(host, site):
             seen[r["Id"]] = r
         if len(seen) == before or len(seen) >= total:  # empty or repeated page: stop
             break
-    if not total:
-        raise RuntimeError(f"ORC {host}/{site}: site reports 0 open jobs (siteNumber or API changed?)")
-    if len(seen) < total:
-        raise RuntimeError(f"ORC {host}/{site}: paging got {len(seen)} of {total} jobs")
+    check_paging(f"ORC {host}/{site}", len(seen), total)
     return list(seen.values())
 
 
@@ -101,7 +98,7 @@ def flex(details, prompt):
 
 def grade(details, title):
     """The structured grade (flex field 'Grade' or JobGrade) or, failing that, a 'Grade: P-3' line
-    in the description; a P-range in the title (e.g. 'P3/P4') wins when it includes P-3."""
+    in the description; a P-range in the title (e.g. 'P3/P4') wins when it includes a wanted grade."""
     structured = flex(details, "Grade") or (details.get("JobGrade") or "").strip()
     m = _P_GRADE.search(title or "")
     in_title = m.group(0) if m else ""
@@ -111,31 +108,33 @@ def grade(details, title):
         m = _GRADE_IN_TEXT.search(html.unescape(re.sub(r"<[^>]+>", " ", text)))
         in_text = m.group(1) if m else ""
     cands = [g for g in (structured, in_title, in_text) if g]
-    return next((g for g in cands if is_p3(g)), cands[0] if cands else "")
+    return next((g for g in cands if is_grade(g)), cands[0] if cands else "")
 
 
-def pretty_grade(g):
-    return re.sub(r"(?<![A-Za-z])P\s*-?\s*(\d)", r"P-\1", g)
+def remote_workplace(req):
+    """True if ORC's own workplace field says the job is done from anywhere ('Remote', not 'Hybrid')."""
+    return (req.get("WorkplaceTypeCode") or "").upper() == "ORA_REMOTE" or is_remote(req.get("WorkplaceType"))
 
 
-def fetch_rome_p3(agency, host, site):
+def fetch_wanted(agency, host, site):
+    """Every open P-3/P-4 requisition whose location is Rome or that is done from anywhere."""
     out = []
     for req in list_requisitions(host, site):
-        rome_locs = [l for l in locations(req) if is_rome(l)]
-        if not rome_locs:
+        where = place(*locations(req)) or (REMOTE if remote_workplace(req) else "")
+        if not where:
             continue
         time.sleep(DELAY)
         d = requisition_details(host, site, req["Id"])
         title = d.get("Title") or req.get("Title") or ""
         g = grade(d, title)
-        if not is_p3(g):
+        if not is_grade(g):
             continue
         out.append(job(
             flex(d, "Agency") or agency,
             req["Id"],
             title,
-            pretty_grade(g),
-            rome_locs[0],
+            g,
+            where,
             deadline_from_utc(d.get("ExternalPostedEndDate")),
             f"https://{host}/hcmUI/CandidateExperience/en/sites/{site}/job/{req['Id']}",
         ))

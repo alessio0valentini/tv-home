@@ -1,5 +1,6 @@
 > **Questa è una versione personale di [TV Detox](https://github.com/Ansub/tv-detox)** (licenza MIT, di Ansub Khan).
-> In più ha il riquadro **di benvenuto** nella Home: le posizioni **P3** aperte a **Roma** nelle agenzie ONU.
+> In più ha il riquadro **di benvenuto** nella Home: le posizioni **P3 e P4** aperte nelle agenzie ONU,
+> a **Roma** o **da remoto**.
 >
 > - `scraper/` legge i siti di lavoro delle agenzie (FAO, WFP, IFAD e le altre ONU con uffici a Roma).
 > - `.github/workflows/jobs.yml` lo esegue due volte al giorno e salva `jobs.json`.

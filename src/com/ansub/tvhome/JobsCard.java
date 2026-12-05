@@ -41,7 +41,8 @@ import java.util.Map;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
 
-// The greeting card at the top right: "Ciao <name>," and the UN P-3 jobs open in Rome.
+// The greeting card at the top right: "Ciao <name>," and the UN jobs the feed lists
+// (P-3 and P-4 posts in Rome or fully remote; the feed's "scope" says what it covers).
 //
 // A GitHub Action in this repository reads the agencies' job sites twice a day and writes a small
 // jobs.json. The card only downloads that file (a few KB), at most every few hours, on a background
@@ -65,6 +66,7 @@ final class JobsCard {
     static final int WIDTH = 960, TOP = 150; // in the 1920x1080 layout, right of the clock
     private static final int SHOWN = 3;
     private static final int GOLD = 0xFFFFC266, RED = 0xFFFF7A7A, ORANGE = 0xFFFFB061, DIM = 0xB8FFFFFF;
+    private static final int REMOTE_FILL = 0xFF1F8A70;
     private static final Locale IT = Locale.ITALIAN;
 
     // A word in the keyword list also finds its forms and its French, Spanish and Italian titles.
@@ -101,7 +103,7 @@ final class JobsCard {
     static final class Job {
         String agency, badge, title, grade, location, deadline, url;
         Date due;
-        boolean isNew;
+        boolean isNew, remote;
         List<String> words = new ArrayList<>();
         List<String> qr;
     }
@@ -115,6 +117,7 @@ final class JobsCard {
     private final List<Job> jobs = new ArrayList<>();
     private boolean filtered; // keywords are set, so jobs holds only the matching ones
     private Date updated;
+    private String scope = ""; // what the feed covers, e.g. "P3 e P4, a Roma o da remoto"
     private int sitesOk;
     private boolean fetching;
     private long lastTry;
@@ -200,6 +203,7 @@ final class JobsCard {
     private boolean parse(String json) {
         jobs.clear();
         updated = null;
+        scope = "";
         sitesOk = 0;
         String kw = prefs.getString(PREF_KEYWORDS, null);
         filtered = kw != null && !kw.trim().isEmpty();
@@ -208,6 +212,7 @@ final class JobsCard {
             JSONObject o = new JSONObject(json);
             long now = System.currentTimeMillis();
             updated = iso(o.optString("updated"));
+            scope = o.optString("scope").trim();
             JSONObject sources = o.optJSONObject("sources");
             if (sources != null) for (Iterator<String> it = sources.keys(); it.hasNext(); ) {
                 JSONObject s = sources.optJSONObject(it.next());
@@ -228,8 +233,9 @@ final class JobsCard {
                 job.agency = j.optString("agency");
                 job.badge = badge(job.agency);
                 job.title = j.optString("title");
-                job.grade = j.optString("grade", "P-3");
-                job.location = j.optString("location", "Roma");
+                job.grade = j.optString("grade");
+                job.location = j.optString("location");
+                job.remote = j.optBoolean("remote") || job.location.toLowerCase(Locale.ROOT).startsWith("remote");
                 job.deadline = j.optString("deadline");
                 job.url = j.optString("url");
                 job.due = date(job.deadline);
@@ -305,15 +311,14 @@ final class JobsCard {
         oneLine(hello);
         card.addView(hello);
 
-        String forYou = filtered ? " per te" : "";
         int fresh = 0;
         for (Job j : jobs) if (j.isNew) fresh++;
         String summary;
-        if (json == null) summary = "sto cercando le posizioni P3 aperte a Roma…";
+        if (json == null) summary = "sto cercando le posizioni aperte…";
         else if (!ok) summary = "non riesco a leggere la lista delle posizioni adesso.";
-        else if (jobs.isEmpty()) summary = "oggi nessuna posizione P3 a Roma" + forYou + ".";
-        else if (jobs.size() == 1) summary = "c'è 1 posizione P3 a Roma" + forYou;
-        else summary = "ci sono " + jobs.size() + " posizioni P3 a Roma" + forYou;
+        else if (jobs.isEmpty()) summary = "oggi nessuna posizione " + (filtered ? "per te." : "aperta.");
+        else if (jobs.size() == 1) summary = "c'è 1 posizione " + (filtered ? "per te" : "aperta");
+        else summary = "ci sono " + jobs.size() + " posizioni " + (filtered ? "per te" : "aperte");
         if (fresh == 1) summary += " · 1 nuova";
         else if (fresh > 1) summary += " · " + fresh + " nuove";
         if (updated != null && System.currentTimeMillis() - updated.getTime() > STALE_MS)
@@ -329,7 +334,8 @@ final class JobsCard {
             // Nothing to show: say the search is still running, and when it last looked.
             TextView note = text(21, 0x99FFFFFF, regular);
             note.setText("Controllo " + (sitesOk > 0 ? sitesOk + " siti ONU" : "i siti ONU")
-                    + " due volte al giorno: appena ne esce una, la vedi qui.");
+                    + " due volte al giorno" + (scope.isEmpty() ? "" : " (" + scope + ")")
+                    + ": appena ne esce una, la vedi qui.");
             note.setMaxLines(2);
             LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, -2);
             np.topMargin = px(14);
@@ -359,7 +365,8 @@ final class JobsCard {
         card.setFocusable(!jobs.isEmpty());
     }
 
-    // One job on one line: NUOVA, the agency badge, the title (cut if long), and the deadline.
+    // One job on one line: NUOVA, the agency badge, the title (cut if long), REMOTO if it is,
+    // the grade and the deadline.
     private View row(Job j) {
         LinearLayout r = new LinearLayout(a);
         r.setOrientation(LinearLayout.HORIZONTAL);
@@ -370,11 +377,23 @@ final class JobsCard {
         title.setText(j.title);
         oneLine(title);
         r.addView(title, new LinearLayout.LayoutParams(0, -2, 1f));
+        if (j.remote) {
+            LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-2, -2);
+            mp.leftMargin = px(14);
+            r.addView(pill("REMOTO", REMOTE_FILL, Color.WHITE, 16), mp);
+        }
+        if (!TextUtils.isEmpty(j.grade)) {
+            TextView grade = text(21, DIM, semibold);
+            grade.setText(shortGrade(j.grade));
+            LinearLayout.LayoutParams gp = new LinearLayout.LayoutParams(-2, -2);
+            gp.leftMargin = px(14);
+            r.addView(grade, gp);
+        }
         if (j.due != null) {
             TextView due = text(21, dueColor(j.due), j.due != null && daysLeft(j.due) <= 7 ? semibold : regular);
             due.setText(dueShort(j.due));
             LinearLayout.LayoutParams dp = new LinearLayout.LayoutParams(-2, -2);
-            dp.leftMargin = px(20);
+            dp.leftMargin = px(14);
             r.addView(due, dp);
         }
         return r;
@@ -414,7 +433,7 @@ final class JobsCard {
             sub.setGravity(Gravity.CENTER_VERTICAL);
             sub.addView(pill(j.badge, agencyColor(j.badge), Color.WHITE, 16), gap(14));
             TextView g = text(22, DIM, regular);
-            g.setText(j.grade + (j.due != null ? "  ·  " : ""));
+            g.setText(j.grade + "  ·  " + where(j) + (j.due != null ? "  ·  " : ""));
             sub.addView(g);
             if (j.due != null) {
                 TextView d = text(22, dueColor(j.due), daysLeft(j.due) <= 7 ? semibold : regular);
@@ -427,9 +446,9 @@ final class JobsCard {
             item.setOnClickListener(v -> showJob(j));
             list.addView(item);
         }
-        String head = filtered ? "Posizioni P3 a Roma per te" : "Posizioni P3 a Roma";
-        String note = updated == null ? null : "Aggiornato " + when(updated)
-                + (sitesOk > 0 ? " · " + sitesOk + " siti ONU controllati" : "");
+        String head = filtered ? "Posizioni per te" : "Posizioni aperte";
+        String note = updated == null ? null : (scope.isEmpty() ? "Aggiornato " : scope + " · aggiornato ")
+                + when(updated) + (sitesOk > 0 ? " · " + sitesOk + " siti ONU" : "");
         sidePanel(head, note, list, px(920), false);
         // Start on the first job, so the first OK opens it instead of only showing where focus is.
         final View first = list.getChildAt(0);
@@ -446,6 +465,7 @@ final class JobsCard {
         tags.setGravity(Gravity.CENTER_VERTICAL);
         tags.addView(pill(j.badge, agencyColor(j.badge), Color.WHITE, 18), gap(12));
         if (j.isNew) tags.addView(pill("NUOVA", GOLD, 0xFF1A1206, 18), gap(12));
+        if (j.remote) tags.addView(pill("REMOTO", REMOTE_FILL, Color.WHITE, 18), gap(12));
         for (String w : j.words) tags.addView(pill(w, 0x26FFFFFF, 0xE6FFFFFF, 18), gap(10));
         box.addView(tags);
 
@@ -458,8 +478,7 @@ final class JobsCard {
         TextView sub = text(24, 0xD9FFFFFF, regular);
         StringBuilder b = new StringBuilder();
         if (!j.badge.equals(j.agency)) b.append(j.agency).append("\n");
-        b.append(j.grade);
-        if (!TextUtils.isEmpty(j.location)) b.append(" · ").append(j.location);
+        b.append(j.grade).append(" · ").append(j.remote ? "Da remoto" : j.location);
         sub.setText(b);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
         sp.topMargin = px(12);
@@ -569,6 +588,17 @@ final class JobsCard {
     private static int agencyColor(String badge) {
         Integer c = AGENCY_COLORS.get(badge == null ? "" : badge.toUpperCase(Locale.ROOT));
         return c != null ? c : OTHER_AGENCY;
+    }
+
+    // "P-4" -> "P4", "P-3/P-4" -> "P3/P4": the short form for the card's one line.
+    private static String shortGrade(String grade) {
+        return grade.replaceAll("\\bP-(\\d)", "P$1");
+    }
+
+    // Where the job is, in a word or two.
+    private static String where(Job j) {
+        if (j.remote) return "Da remoto";
+        return j.location.matches("(?i).*\\b(rome|roma)\\b.*") ? "Roma" : j.location;
     }
 
     private static long daysLeft(Date due) {

@@ -23,7 +23,7 @@ import sys
 import time
 import urllib.request
 
-from scraper.common import TIMEOUT, UA, is_p3, is_rome, job
+from scraper.common import REMOTE, TIMEOUT, UA, is_grade, is_remote, is_rome, job
 
 AGENCY = "IFAD"
 
@@ -104,8 +104,10 @@ def _iso_date(text):
     return f"{year}-{month:02d}-{day:02d}"
 
 
-def _maybe_rome(location):
-    return not location.strip() or is_rome(location) or bool(_HQ_OR_ITALY.search(location))
+def _maybe_wanted(location):
+    """Rome (IFAD also writes 'Italy', 'HQ' or nothing for its headquarters) or work from anywhere."""
+    return (not location.strip() or is_rome(location) or bool(_HQ_OR_ITALY.search(location))
+            or is_remote(location))
 
 
 def fetch():
@@ -128,7 +130,7 @@ def fetch():
     out, parsed, graded = [], 0, 0
     for n in sorted(ids):
         jid = ids[n]
-        if not jid.isdigit() or not _maybe_rome(locs.get(n, "")):
+        if not jid.isdigit() or not _maybe_wanted(locs.get(n, "")):
             continue
         url = DETAIL_URL.format(id=jid)
         detail, _ = s.get(url)
@@ -143,14 +145,15 @@ def fetch():
         grade = _field(f, "grade")
         graded += bool(grade)
         location = _field(f, "location") or locs.get(n, "")
-        if not (is_p3(grade) or (not grade and is_p3(title))):
+        if not (is_grade(grade) or (not grade and is_grade(title))):
             continue
-        if not _maybe_rome(location):
+        if not _maybe_wanted(location):
             continue
+        where = REMOTE if is_remote(location) and not is_rome(location) else "Rome, Italy"
         deadline = _iso_date(_field(f, "close date")) or _iso_date(closes.get(n, ""))
-        out.append(job(AGENCY, jid, title, grade or "P-3", "Rome, Italy", deadline, url))
+        out.append(job(AGENCY, jid, title, grade or title, where, deadline, url))
 
-    candidates = sum(1 for n in ids if ids[n].isdigit() and _maybe_rome(locs.get(n, "")))
+    candidates = sum(1 for n in ids if ids[n].isdigit() and _maybe_wanted(locs.get(n, "")))
     if candidates and not parsed:
         raise RuntimeError(f"IFAD: none of {candidates} posting pages could be read (page format changed?)")
     if parsed >= 3 and not graded:

@@ -11,7 +11,9 @@ Oct 2026) with title, country list (<span class="location">Italy</span>, sometim
 in a few minutes; the search page (/en-us/search/?location=Italy&pay-scale=P-3) and the RSS
 feed were challenged every time. So everything is decided from the listing:
 
-  * P-3      -> the grade in the title. UNICEF staff posts always carry it there
+  * remote   -> "Remote" or "Home-based" where the title names the duty station (after the grade),
+                or in the country list.
+  * grade    -> the grade in the title (P-3 or P-4). UNICEF staff posts always carry it there
                 ("Child Protection Specialist, P-3, Fixed Term Position, Kabul, Afghanistan, #00138035";
                 ranges like "P-3/P-4" count). Consultancies and internships have no grade in the title,
                 and they are never P-3 staff posts.
@@ -29,7 +31,7 @@ import re
 import time
 from datetime import datetime
 
-from scraper.common import get, is_p3, is_rome, job
+from scraper.common import REMOTE, get, is_grade, is_remote, is_rome, job
 
 AGENCY = "UNICEF"
 
@@ -38,7 +40,7 @@ LISTING = SITE + "/en-us/listing/?page={page}&page-items={n}"
 PAGE_ITEMS = 500
 MAX_PAGES = 10
 DELAY = 3            # seconds between requests (only used if >1 listing page or a detail call)
-RETRY_WAITS = (90, 180)   # pauses before retrying a WAF challenge (live: 1st try challenged, 2nd ok)
+RETRY_WAITS = (75,)       # pauses before retrying a WAF challenge (live: 1st try challenged, 2nd ok)
 
 _ITEM_SPLIT = re.compile(r'<div class="list-view--item">')
 _LINK = re.compile(r'<a class="job-link" href="(/en-us/job/(\d+)/[^"]*)">(.*?)</a>', re.S)
@@ -104,29 +106,48 @@ def _field(page, label):
     return _text(m.group(1)) if m else ""
 
 
-def _p3_grade(title):
-    return next((g for g in _P_GRADE.findall(title) if is_p3(g)), "")
+def _wanted_grade(title):
+    """(grade, the rest of the title after it): staff titles go 'Name, P-3, contract, City, Country, #no'."""
+    for m in _P_GRADE.finditer(title):
+        if is_grade(m.group(0)):
+            return m.group(0), title[m.end():]
+    return "", ""
+
+
+_OTHER_ITALIAN_CITY = re.compile(r"(?i)\b(florence|firenze|turin|torino|brindisi|venice|venezia|milan|milano|"
+                                 r"naples|napoli|trieste|bari|palermo|catania|bologna|genoa|genova)\b")
+
+
+def _in_rome(j):
+    """True for an Italy post whose duty station is Rome; a title that names no city gets one detail call."""
+    title = j["title"]
+    if not (any(c.lower() == "italy" for c in j["countries"]) or "ital" in title.lower()):
+        return False
+    if is_rome(title):
+        return True
+    if _OTHER_ITALIAN_CITY.search(title):
+        return False  # duty station named, and it is not Rome
+    time.sleep(DELAY)
+    return is_rome(_field(_get(j["url"], "job-externalJobNo"), "Duty Station"))
 
 
 def fetch():
-    """Every currently open P-3 vacancy (incl. ranges like P-3/P-4) with duty station Rome."""
+    """Every currently open P-3 or P-4 vacancy with duty station Rome or remote / home-based."""
     out = []
     for j in _listing():
         title = j["title"]
-        in_italy = any(c.lower() == "italy" for c in j["countries"]) or "ital" in title.lower()
-        grade = _p3_grade(title)
-        if not (in_italy and grade):
+        grade, after = _wanted_grade(title)
+        if not grade:
             continue
-        if not is_rome(title):
-            if re.search(r"(?i)\b(florence|firenze|turin|torino|brindisi|venice|venezia|milan|milano|"
-                         r"naples|napoli|trieste|bari|palermo|catania|bologna|genoa|genova)\b", title):
-                continue  # duty station named, and it is not Rome
-            time.sleep(DELAY)
-            duty = _field(_get(j["url"], "job-externalJobNo"), "Duty Station")
-            if not is_rome(duty):
-                continue
-        grade = re.sub(r"(?<![A-Za-z])P\s*-?\s*(\d)", r"P-\1", grade.upper())
-        out.append(job(AGENCY, j["id"], title, grade, "Rome, Italy", _date(j["closes"]), j["url"]))
+        # Remote is read only from where the duty station goes (after the grade) or the country
+        # list, never from the job's name ("Remote Sensing Specialist").
+        if _in_rome(j):
+            where = "Rome, Italy"
+        elif is_remote(after) or any(is_remote(c) for c in j["countries"]):
+            where = REMOTE
+        else:
+            continue
+        out.append(job(AGENCY, j["id"], title, grade.upper(), where, _date(j["closes"]), j["url"]))
     return out
 
 

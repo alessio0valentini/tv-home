@@ -1,4 +1,4 @@
-"""Builds jobs.json: every open P-3 vacancy with duty station Rome, from the UN agencies' own job sites.
+"""Builds jobs.json: every open P-3 and P-4 vacancy in Rome or fully remote, from the UN agencies' own job sites.
 
 Run from the repository root:  python3 -m scraper.jobs
 A GitHub Action runs it every morning and commits jobs.json; the TV's home screen reads that file.
@@ -13,11 +13,13 @@ import os
 import sys
 import traceback
 
-from scraper.common import is_p3, is_rome
+from scraper.common import is_grade, is_place
 
 # One module per agency (or group of agencies) in scraper/sources.
 SOURCES = ["fao", "wfp", "ifad", "unsecretariat", "undp", "unhcr", "unido", "unicef", "iom", "ilo", "unops"]
 OUT = "jobs.json"
+# What the list covers, in the TV's language; the home screen shows it under an empty list.
+SCOPE = "P3 e P4, a Roma o da remoto"
 
 
 def qr_rows(url):
@@ -61,8 +63,8 @@ def main():
                 raise
             got = mod.fetch()
             # The modules filter already; this keeps a slip in one of them off the TV.
-            got = [j for j in got if is_p3(j.get("grade", "")) or is_p3(j.get("title", ""))]
-            got = [j for j in got if is_rome(j.get("location", "Rome"))]
+            got = [j for j in got if is_grade(j.get("grade", "")) or is_grade(j.get("title", ""))]
+            got = [j for j in got if is_place(j.get("location", ""))]
             for j in got:
                 j["source"] = name
             found += got
@@ -100,23 +102,25 @@ def main():
     out = {
         "updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
         "count": len(jobs),
+        "scope": SCOPE,
         "sources": status,
         "jobs": jobs,
     }
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    print(f"{len(jobs)} P-3 jobs in Rome written to {OUT}")
+    print(f"{len(jobs)} jobs ({SCOPE}) written to {OUT}")
 
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as f:
-            f.write(f"### {len(jobs)} P-3 jobs in Rome\n\n| source | ok | jobs | error |\n|---|---|---|---|\n")
+            f.write(f"### {len(jobs)} jobs: {SCOPE}\n\n| source | ok | jobs | error |\n|---|---|---|---|\n")
             for name, s in status.items():
                 f.write(f"| {name} | {'✅' if s['ok'] else '❌'} | {s['count']} | {s.get('error', '')} |\n")
             f.write("\n")
             for j in jobs:
-                f.write(f"- **{j['agency']}** {j['title']} — {j['deadline'] or 'no deadline'} — {j['url']}\n")
+                f.write(f"- **{j['agency']}** {j['title']} — {j['grade']}, {j['location']} — "
+                        f"{j['deadline'] or 'no deadline'} — {j['url']}\n")
     return 0
 
 

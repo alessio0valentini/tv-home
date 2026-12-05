@@ -89,7 +89,10 @@ if [ "$JOBS_SAMPLES" = 1 ]; then
   adb -s "$TV" shell input keyevent KEYCODE_HOME
   wait_home || fail "home screen not in front after turning on the jobs card"
   wait_text 'text="Ciao Test,"' || fail "no jobs card"
-  wait_text '5 posizioni P3 a Roma per te' || fail "the card didn't show the 5 matching jobs"
+  wait_text 'ci sono 5 posizioni per te' || fail "the card didn't show the 5 matching jobs"
+  x=$(ui)
+  echo "$x" | grep -q 'text="REMOTO"' || fail "the remote job has no REMOTO label on the card"
+  echo "$x" | grep -q 'text="P4"' || fail "the P-4 job doesn't show its grade on the card"
   ui | grep -q 'Climate Change Officer' && fail "a job without the keywords is on the card"
   echo "   5 jobs for the keywords, the others left out"
   shot many
@@ -98,7 +101,8 @@ if [ "$JOBS_SAMPLES" = 1 ]; then
   for _ in 1 2 3; do focused && break; adb -s "$TV" shell input keyevent KEYCODE_DPAD_UP; sleep 1; done
   if focused; then
     adb -s "$TV" shell input keyevent KEYCODE_DPAD_CENTER
-    wait_text 'Posizioni P3 a Roma per te' || fail "OK on the card didn't open the list"
+    wait_text 'text="Posizioni per te"' || fail "OK on the card didn't open the list"
+    ui | grep -q 'Da remoto' || fail "the list doesn't say which jobs are remote"
     ui | grep -q 'Climate Change Officer' && fail "a job without the keywords is in the list"
     shot list
     adb -s "$TV" shell input keyevent KEYCODE_DPAD_CENTER
@@ -112,10 +116,11 @@ if [ "$JOBS_SAMPLES" = 1 ]; then
   fi
 
   feed one
-  wait_text "1 posizione P3 a Roma per te" || fail "the card didn't show the one matching job"
+  wait_text "1 posizione per te" || fail "the card didn't show the one matching job"
   shot one
   feed empty
-  wait_text 'nessuna posizione P3 a Roma per te' || fail "the card didn't show the empty state"
+  wait_text 'nessuna posizione per te' || fail "the card didn't show the empty state"
+  wait_text 'P3 e P4, a Roma o da remoto' || fail "the empty card doesn't say what the search covers"
   wait_text 'Controllo 11 siti ONU' || fail "the empty card doesn't say the search goes on"
   shot empty
   echo "   one job and no jobs shown right"

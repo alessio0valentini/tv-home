@@ -8,11 +8,11 @@ How it works (tested live from the sandbox, 2026-10-30):
      It does NOT give the grade.
      The search only returns requisitions that exist in the requested language, and some FAO posts are
      Spanish- or French-only, so we search en, es and fr_FR and merge by job number (English wins).
-  2. For every Rome row that isn't obviously non-staff / General Service, GET the public job page
+  2. For every Rome or home-based row that isn't obviously non-staff / General Service, GET the public job page
      jobdetail.ftl?job=<number>, whose embedded data list (fillList 'descRequisition') holds "Grade Level"
-     (e.g. "P-3", "P-4", "G-2"). Keep it if the grade is P-3 (ranges like "P-3/P-4" count).
+     (e.g. "P-3", "P-4", "G-2"). Keep it if the grade is P-3 or P-4 (ranges like "P-3/P-4" count).
 
-FAO headquarters posts use the location "Italy-Rome". FAO's www.fao.org/employment/vacancies page just
+FAO headquarters posts use the location "Italy-Rome"; work-from-anywhere ones use "Home-Based". FAO's www.fao.org/employment/vacancies page just
 redirects to this Taleo section, so this is the primary source.
 """
 import json
@@ -20,7 +20,7 @@ import re
 import sys
 import time
 
-from scraper.common import get, is_p3, is_rome, job, post_json
+from scraper.common import check_paging, get, is_grade, is_place, job, place, post_json
 
 AGENCY = "FAO"
 
@@ -57,11 +57,11 @@ _MONTHS = {
 }
 
 
-def _search_body(page):
+def _search_body(page, ascending=False):
     empty = lambda *ids: [{"id": i, "selectedValues": []} for i in ids]  # noqa: E731
     return {
         "multilineEnabled": True,
-        "sortingSelection": {"sortBySelectionParam": "3", "ascendingSortingOrder": "false"},
+        "sortingSelection": {"sortBySelectionParam": "3", "ascendingSortingOrder": "true" if ascending else "false"},
         "fieldData": {"fields": {"KEYWORD": "", "LOCATION": "", "CATEGORY": ""}, "valid": True},
         "filterSelectionParam": {"searchFilterSelections": empty(
             "POSTING_DATE", "LOCATION", "JOB_FIELD", "JOB_TYPE", "JOB_SCHEDULE", "JOB_LEVEL")},
@@ -72,27 +72,38 @@ def _search_body(page):
     }
 
 
-def _search(lang):
-    """Every requisition posted in `lang`: list of raw Taleo rows."""
-    rows, page, total = [], 1, None
+def _search_pass(lang, ascending, rows):
+    """One read of the whole list into rows {job number: row}; returns the total the site reports."""
+    page, total = 1, 0
     while True:
-        data = post_json(SEARCH_URL.format(lang=lang), _search_body(page), SEARCH_HEADERS)
+        data = post_json(SEARCH_URL.format(lang=lang), _search_body(page, ascending), SEARCH_HEADERS)
         time.sleep(PAUSE)
         if not isinstance(data, dict) or "requisitionList" not in data or "pagingData" not in data:
             raise RuntimeError(f"FAO Taleo search ({lang}): unexpected answer {str(data)[:200]}")
         if data.get("careerSectionUnAvailable"):
             raise RuntimeError("FAO Taleo says the career section is unavailable")
         total = int(data["pagingData"]["totalCount"])
+        size = int(data["pagingData"].get("pageSize") or 25)
         batch = data["requisitionList"]
-        rows += batch
-        if not batch or len(rows) >= total:
-            break
+        for r in batch:
+            rows.setdefault(str(r.get("contestNo")), r)
+        if not batch or page * size >= total:
+            return total
         page += 1
         if page > MAX_PAGES:
             raise RuntimeError(f"FAO Taleo search ({lang}): more than {MAX_PAGES} pages, giving up")
-    if len(rows) < total:
-        raise RuntimeError(f"FAO Taleo search ({lang}): got {len(rows)} of {total} rows")
-    return rows
+
+
+def _search(lang):
+    """Every requisition posted in `lang`: list of raw Taleo rows.
+
+    The site's total runs a few above the rows it actually lists (seen since Nov 2026: 92 of 98,
+    the same in either sort order), so a small shortfall is normal and only a big one is an error."""
+    rows = {}
+    total = _search_pass(lang, False, rows)
+    if total:
+        check_paging(f"FAO Taleo search ({lang})", len(rows), total, slack=0.2)
+    return list(rows.values())
 
 
 def _row_fields(row):
@@ -128,12 +139,10 @@ def _iso_date(text):
 
 
 def _display_location(locations):
-    """'Italy-Rome' -> 'Rome, Italy' (Taleo writes Country-City)."""
-    for loc in locations:
-        if is_rome(loc) or _HQ.search(loc):
-            country, _, city = loc.partition("-")
-            return f"{city.strip()}, {country.strip()}" if city and is_rome(city) else "Rome, Italy"
-    return "Rome, Italy"
+    """['Italy-Rome'] -> 'Rome, Italy'; ['Home-Based'] -> 'Remote' (Taleo writes Country-City)."""
+    if any(_HQ.search(loc) for loc in locations):
+        return "Rome, Italy"
+    return place(*locations)
 
 
 def _detail_values(no, lang):
@@ -164,9 +173,9 @@ def fetch():
     if not rows:
         raise RuntimeError("FAO Taleo search returned no requisitions at all")  # FAO always has some
 
-    # 2. Rome (or HQ) rows that might be P staff.
+    # 2. Rome (or HQ) and home-based rows that might be P staff.
     candidates = [(no, *v) for no, v in rows.items()
-                  if any(is_rome(x) or _HQ.search(x) for x in v[2]) and not _NOT_STAFF_P.search(v[4])]
+                  if any(is_place(x) or _HQ.search(x) for x in v[2]) and not _NOT_STAFF_P.search(v[4])]
 
     # 3. Read the grade on each candidate's page.
     out, parsed, graded = [], 0, 0
@@ -178,9 +187,9 @@ def fetch():
         parsed += 1
         grade = _grade(values)
         graded += bool(grade)
-        if not (is_p3(grade) or (not grade and is_p3(title))):
+        if not (is_grade(grade) or (not grade and is_grade(title))):
             continue
-        out.append(job(AGENCY, no, title, grade or "P-3", _display_location(locations), _iso_date(closing),
+        out.append(job(AGENCY, no, title, grade or title, _display_location(locations), _iso_date(closing),
                        DETAIL_URL.format(no=no, lang=lang)))
     if candidates and not parsed:
         raise RuntimeError(f"FAO: none of {len(candidates)} job pages could be read: page format changed?")

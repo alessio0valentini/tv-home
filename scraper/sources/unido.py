@@ -7,7 +7,8 @@ The "locationsearch" box does not filter (it returns every job), so the whole li
 (16 open jobs in Oct 2026 -> one request).
 
   * Rome     -> the "Location" column, e.g. "Rome, Italy" (ITPO Italy).
-  * P-3      -> the "Grade" column ("P3", "P4", "G5", "NOD", "ISA-P3", ...). "ISA-xx" rows are
+  * remote   -> a "Location" like "Home-based".
+  * grade    -> the "Grade" column ("P3", "P4", "G5", "NOD", "ISA-P3", ...). "ISA-xx" rows are
                 consultancies (Individual Service Agreements at a P-equivalent level), not posts,
                 so they are left out unless INCLUDE_ISA is set.
   * deadline -> the "Application Deadline" column, "04-Nov-2026".
@@ -20,7 +21,7 @@ import re
 import time
 import urllib.parse
 
-from scraper.common import get, is_p3, is_rome, job
+from scraper.common import check_paging, get, is_grade, is_place, job
 
 AGENCY = "UNIDO"
 
@@ -78,10 +79,7 @@ def list_rows():
             }
         if len(rows) == before or len(rows) >= total:  # empty or repeated page: stop
             break
-    if not total:
-        raise RuntimeError("UNIDO: search reports 0 open jobs (site or query changed?)")
-    if len(rows) < total:
-        raise RuntimeError(f"UNIDO: paging got {len(rows)} of {total} jobs")
+    check_paging("UNIDO", len(rows), total)
     return list(rows.values())
 
 
@@ -93,15 +91,14 @@ def _deadline(s):
 
 
 def fetch():
-    """Every currently open P-3 vacancy (incl. ranges like P-3/P-4) with duty station Rome."""
+    """Every currently open P-3 or P-4 vacancy with duty station Rome or home-based."""
     out = []
     for r in list_rows():
-        if not is_rome(r["location"]) or not is_p3(r["grade"]):
+        if not is_place(r["location"]) or not is_grade(r["grade"]):
             continue
         if not INCLUDE_ISA and re.match(r"\s*ISA\b", r["grade"], re.I):
             continue
-        out.append(job(AGENCY, r["id"], r["title"], re.sub(r"\bP\s*-?\s*(\d)", r"P-\1", r["grade"]),
-                       r["location"], _deadline(r["deadline"]), r["url"]))
+        out.append(job(AGENCY, r["id"], r["title"], r["grade"], r["location"], _deadline(r["deadline"]), r["url"]))
     return out
 
 

@@ -2,6 +2,7 @@
 import json
 import re
 import ssl
+import sys
 import urllib.request
 
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
@@ -29,12 +30,19 @@ def post_json(url, data, headers=None):
         return json.loads(r.read().decode("utf-8", "replace"))
 
 
-# "P3", "P-3", "P 3", "P-3/P-4" all count. "SP3", "P-30", "NO-3" don't.
-_P3 = re.compile(r"(?<![A-Za-z])P\s*-?\s*3(?!\d)")
+# The grades wanted: P-3 and P-4. "P3", "P-4", "P 3", "P-3/P-4", "P-4/P-5" all count.
+# "SP3", "P-30", "NO-3" and "IPSA-10" don't.
+WANTED_GRADES = (3, 4)
+_GRADE = re.compile(r"(?<![A-Za-z])P\s*-?\s*([%s])(?!\d)" % "".join(map(str, WANTED_GRADES)))
 
 
-def is_p3(text):
-    return bool(text) and bool(_P3.search(text))
+def is_grade(text):
+    return bool(text) and bool(_GRADE.search(text))
+
+
+def pretty_grade(text):
+    """'P3' -> 'P-3', 'P3/P4' -> 'P-3/P-4', 'IP P-4' -> 'IP P-4'."""
+    return " ".join(re.sub(r"(?<![A-Za-z])P\s*-?\s*(\d)(?!\d)", r"P-\1", text or "").split())
 
 
 # "Rome", "Roma", "Rome, Italy", "ITA-Rome" count; "Romania" and "Bucharest, Romania" don't.
@@ -45,14 +53,58 @@ def is_rome(text):
     return bool(text) and bool(_ROME.search(text))
 
 
+# How the agencies write "work from anywhere" in a location or workplace field. Only for those
+# fields, never for titles ("Remote Sensing Officer") or descriptions.
+REMOTE = "Remote"
+_REMOTE = re.compile(
+    r"\b(home[\s-]*based|home\s+office|(?:fully\s+)?remote(?:ly)?|telecommut\w*|telework\w*|"
+    r"work(?:ing)?\s+from\s+home|virtual|anywhere|[àa]\s+distanc[ei]a?|t[ée]l[ée]travail|teletrabajo|"
+    r"desde\s+casa|[àa]\s+domicile)\b", re.I)
+
+
+def is_remote(text):
+    return bool(text) and bool(_REMOTE.search(text))
+
+
+def is_place(text):
+    """A duty station we want: Rome, or anywhere (fully remote)."""
+    return is_rome(text) or is_remote(text)
+
+
+def place(*texts):
+    """'Rome, Italy' or 'Remote' for the first wanted location among texts; '' if none."""
+    for t in texts:
+        if is_rome(t):
+            return "Rome, Italy"
+    for t in texts:
+        if is_remote(t):
+            return REMOTE
+    return ""
+
+
+def check_paging(name, got, total, slack=0.1):
+    """Job lists shift while they are paged (a post opens or closes, or the site's order isn't
+    stable), so a page can repeat or skip a few. A small shortfall only warns; a big one, or an
+    empty list, means the site or its API changed."""
+    if not total:
+        raise RuntimeError(f"{name}: the site reports 0 open jobs (site or API changed?)")
+    if got < (1 - slack) * total:
+        raise RuntimeError(f"{name}: paging got {got} of {total} jobs")
+    if got < total:
+        print(f"{name}: read {got} of {total} jobs", file=sys.stderr)
+
+
 def job(agency, jid, title, grade, location, deadline, url):
-    """The one shape every source returns."""
+    """The one shape every source returns. location: where the post is ('Rome, Italy', ...) or
+    any text that says remote ('Home based'), which is stored as 'Remote'."""
+    remote = is_remote(location) and not is_rome(location)
     return {
         "id": f"{agency}-{jid}",
         "agency": agency,
         "title": " ".join((title or "").split()),
-        "grade": " ".join((grade or "P-3").split()),
-        "location": " ".join((location or "Rome, Italy").split()),
+        "grade": pretty_grade(grade),
+        "location": REMOTE if remote else " ".join((location or "").split()),
+        "remote": remote,
         "deadline": deadline or "",
         "url": url,
     }

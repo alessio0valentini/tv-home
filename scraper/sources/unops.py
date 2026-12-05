@@ -23,7 +23,7 @@ import re
 import time
 from datetime import datetime
 
-from scraper.common import get, is_p3, is_rome, job
+from scraper.common import get, is_grade, is_place, job, place
 
 AGENCY = "UNOPS"
 
@@ -99,20 +99,20 @@ def _deadline(text):
 
 
 def fetch():
-    """Every currently open P-3 vacancy (incl. ranges like P-3/P-4) with duty station Rome."""
+    """Every currently open P-3 or P-4 staff vacancy with duty station Rome or home based."""
     out = []
     for r in _all_jobs():
-        if not is_rome(r["duty"]):
+        if not is_place(r["duty"]):
             continue
         time.sleep(DELAY)
         d = _details(r["url"])
         level = d.get("Contract Level", "")
-        if not is_p3(level):
+        if not is_grade(level):
             continue
-        grade = re.sub(r"(?<![A-Za-z])P\s*-?\s*(\d)", r"P-\1", re.sub(r"^\s*(IP|NP)\s+", "", level))
+        grade = re.sub(r"^\s*(IP|NP)\s+", "", level)
         duty = d.get("Duty Station(s)") or r["duty"]
         out.append(job(AGENCY, r["id"], d.get("Position Title") or r["title"], grade,
-                       "Rome, Italy" if duty.strip().lower() in ("rome", "roma") else duty,
+                       place(duty) or place(r["duty"]),
                        _deadline(d.get("Posting End Date", "")), r["url"]))
     return out
 

@@ -12,7 +12,7 @@ Each posting lives in exactly one language, and a search only returns postings i
 a few dozen jobs, so we take everything and filter here rather than trusting the fuzzy
 "location" search parameter.
 
-  * Rome     -> jobLocationShort, e.g. "Rome, Italy" (common.is_rome).
+  * Rome     -> jobLocationShort, e.g. "Rome, Italy" (common.is_rome); "Home based" counts as remote.
   * P-3      -> filter4 (the grade, e.g. "P3", "NOB", "G6") or a P-range in the title.
   * deadline -> unifiedStandardEnd (DD/MM/YYYY, the date printed on the posting).
   * url      -> https://jobs.ilo.org/job/<urlTitle>/<id>-<locale>/
@@ -23,7 +23,7 @@ import re
 import time
 import urllib.parse
 
-from scraper.common import is_p3, is_rome, job, post_json
+from scraper.common import check_paging, is_grade, is_rome, job, place, post_json
 
 AGENCY = "ILO"
 
@@ -63,8 +63,8 @@ def _all_jobs():
                 seen[r["id"]] = r
             if len(seen) == before or len(seen) >= total:
                 break
-        if len(seen) < total:
-            raise RuntimeError(f"ILO: paging got {len(seen)} of {total} jobs for {locale}")
+        if total:
+            check_paging(f"ILO ({locale})", len(seen), total)
         grand_total += total
         for jid, r in seen.items():
             out.setdefault(jid, (locale, r))
@@ -81,30 +81,26 @@ def _deadline(ddmmyyyy):
     return f"{y:04d}-{mth:02d}-{d:02d}"
 
 
-def _pretty_grade(g):
-    return re.sub(r"(?<![A-Za-z])P\s*-?\s*(\d)", r"P-\1", g)
-
-
 def fetch():
-    """Every currently open P-3 vacancy (incl. ranges like P-3/P-4) with duty station Rome."""
+    """Every currently open P-3 or P-4 vacancy with duty station Rome or home-based."""
     out = []
     for jid, (locale, r) in _all_jobs().items():
         if "jobLocationShort" not in r or "filter4" not in r:
             raise RuntimeError(f"ILO: job {jid} has no jobLocationShort/filter4 field - API changed?")
         locs = [l.strip() for l in r.get("jobLocationShort") or [] if l and l.strip()]
-        rome = [l for l in locs if is_rome(l)]
-        if not rome:
+        where = place(*locs)
+        if not where:
             continue
         title = r.get("unifiedStandardTitle") or r.get("title") or ""
         grades = [g for g in r.get("filter4") or [] if g]
-        grade = next((g for g in grades if is_p3(g)), "")
+        grade = next((g for g in grades if is_grade(g)), "")
         if not grade:
             m = re.search(r"(?<![A-Za-z])P\s*-?\s*\d(?:\s*/\s*P?\s*-?\s*\d)?(?!\d)", title)
-            grade = m.group(0) if m and is_p3(m.group(0)) else ""
+            grade = m.group(0) if m and is_grade(m.group(0)) else ""
         if not grade:
             continue
         slug = r.get("unifiedUrlTitle") or r.get("urlTitle") or urllib.parse.quote(title.replace(" ", "-"))
-        out.append(job(AGENCY, jid, title, _pretty_grade(grade), rome[0],
+        out.append(job(AGENCY, jid, title, grade, next((l for l in locs if is_rome(l)), where),
                        _deadline(r.get("unifiedStandardEnd")), f"{SITE}/job/{slug}/{jid}-{locale}/"))
     return out
 

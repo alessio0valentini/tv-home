@@ -24,7 +24,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
-from scraper.common import is_p3, is_rome, job, post_json
+from scraper.common import is_grade, is_place, job, place, post_json
 
 AGENCY = "UN Secretariat"
 
@@ -114,25 +114,26 @@ def list_openings():
 
 
 def fetch():
-    """Every currently open P-3 vacancy with duty station Rome."""
+    """Every currently open P-3 or P-4 vacancy with duty station Rome or home-based."""
     out = []
     now = datetime.now(timezone.utc)
     for it in list_openings():
-        rome = [d.get("description") or "" for d in it.get("dutyStation") or [] if is_rome(d.get("description"))]
-        if not rome:
+        where = place(*[d.get("description") or "" for d in it.get("dutyStation") or []
+                        if is_place(d.get("description"))])
+        if not where:
             continue
         jl = it.get("jl") or {}
         level = " ".join(x for x in (it.get("jobLevel"), jl.get("code"), jl.get("name")) if x)
-        if not is_p3(level):
+        if not is_grade(level):
             continue
         end = it.get("endDate") or ""
         if end and datetime.fromisoformat(end.replace("Z", "+00:00")) < now:
             continue  # closed
         dept = ((it.get("dept") or {}).get("name") or "").strip()
         agency = SHORT.get(dept.lower(), dept) or AGENCY
-        grade = it.get("jobLevel") or jl.get("code") or "P-3"
+        grade = it.get("jobLevel") or jl.get("code") or level
         out.append(job(agency, it["jobId"], it.get("postingTitle") or it.get("jobTitle"), grade,
-                       f"{rome[0].title()}, Italy", deadline_from_utc(end), PUBLIC.format(it["jobId"])))
+                       where, deadline_from_utc(end), PUBLIC.format(it["jobId"])))
     return out
 
 
