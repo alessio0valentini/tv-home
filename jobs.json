@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T09:56:28Z",
+ "updated": "2026-12-05T13:29:37Z",
  "count": 20,
  "scope": "P3 e P4 a Roma o da remoto; da remoto anche consulenze di pari livello",
  "sources": {
@@ -24,9 +24,8 @@
    "count": 2
   },
   "unhcr": {
-   "ok": false,
-   "count": 0,
-   "error": "HTTPError: HTTP Error 429: Too Many Requests"
+   "ok": true,
+   "count": 0
   },
   "unido": {
    "ok": true,
