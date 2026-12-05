@@ -9,6 +9,8 @@
 #                                                (FEED=<url> reads another jobs.json; GREET=none turns it off)
 #   KEYWORDS="strategy,innovation" GREET=Anna sh install.sh <TV_IP>   only jobs with one of these words
 #                                                in the title; "-some phrase" leaves a phrase out
+#   SHOW=all KEYWORDS="..." GREET=Anna sh install.sh <TV_IP>   every job, the matching ones first
+#                                                with a star (SHOW=matching goes back to only those)
 #   FAKE_INPUT=1 sh install.sh <emulator>        testing only: add a throwaway TV input, so an
 #                                                emulator with no HDMI ports still has one to draw
 #
@@ -69,7 +71,7 @@ if [ "$FAKE_INPUT" = 1 ]; then
   adb -s "$TV" install -r "$FAKE" >/dev/null
 fi
 
-if [ -n "$APPS" ] || [ -n "$QUICK" ] || [ -n "$CLOCK" ] || [ -n "$FAKE_INPUT" ] || [ -n "$GREET" ] || [ -n "$FEED" ] || [ -n "$KEYWORDS" ]; then
+if [ -n "$APPS" ] || [ -n "$QUICK" ] || [ -n "$CLOCK" ] || [ -n "$FAKE_INPUT" ] || [ -n "$GREET" ] || [ -n "$FEED" ] || [ -n "$KEYWORDS" ] || [ -n "$SHOW" ]; then
   # The stamp makes the app apply this list once, even if Android later replays this start.
   set -- --es stamp "$(date +%s)"
   [ -n "$APPS" ] && set -- "$@" --es apps "\"$APPS\""
@@ -79,6 +81,7 @@ if [ -n "$APPS" ] || [ -n "$QUICK" ] || [ -n "$CLOCK" ] || [ -n "$FAKE_INPUT" ] 
   [ -n "$GREET" ] && set -- "$@" --es greet "\"$GREET\""
   [ -n "$FEED" ] && set -- "$@" --es feed "\"$FEED\""
   [ -n "$KEYWORDS" ] && set -- "$@" --es keywords "\"$KEYWORDS\""
+  [ -n "$SHOW" ] && set -- "$@" --es show "\"$SHOW\""
   adb -s "$TV" shell am start -n com.ansub.tvhome/.MainActivity "$@" >/dev/null
 fi
 

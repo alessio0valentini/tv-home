@@ -5,7 +5,7 @@ on:
     branches: [main]
     tags: ["v*"]
     # The twice-a-day jobs.json update doesn't need the app rebuilt and tested.
-    paths-ignore: ["jobs.json", "scraper/**", ".github/workflows/jobs.yml", "**.md"]
+    paths-ignore: ["jobs.json", "scraper/**", ".github/workflows/jobs.yml", "**.md", "dist/**"]
   pull_request:
   workflow_dispatch:
 

@@ -8,6 +8,7 @@
 > - Installazione: `GREET=<nome> KEYWORDS="parola1,parola2" sh install.sh <IP_TV> "app1,app2,..."`
 >   Con `KEYWORDS` il riquadro mostra solo le posizioni con una di quelle parole nel titolo
 >   (anche nelle forme francesi e spagnole; "climate change" non conta come "change").
+>   Con `SHOW=all` le mostra tutte, con quelle giuste in cima e una stella.
 >   Nome e parole restano salvati solo sulla TV.
 > - Nel dettaglio di ogni posizione c'è un codice QR per aprire l'offerta dal telefono.
 >

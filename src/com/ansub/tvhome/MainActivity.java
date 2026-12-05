@@ -276,7 +276,8 @@ public class MainActivity extends Activity {
         setIntent(intent);
         // A clock or greeting change needs the whole page rebuilt; a new app list only needs the tiles.
         boolean clock = intent != null && (intent.hasExtra("clock") || intent.hasExtra(JobsCard.PREF_GREET)
-                || intent.hasExtra(JobsCard.PREF_FEED) || intent.hasExtra(JobsCard.PREF_KEYWORDS));
+                || intent.hasExtra(JobsCard.PREF_FEED) || intent.hasExtra(JobsCard.PREF_KEYWORDS)
+                || intent.hasExtra(JobsCard.PREF_SHOW));
         if (saveConfig(intent)) {
             if (clock) recreate();
             else buildTiles();
@@ -295,8 +296,9 @@ public class MainActivity extends Activity {
         String greet = intent == null ? null : intent.getStringExtra(JobsCard.PREF_GREET);
         String feed = intent == null ? null : intent.getStringExtra(JobsCard.PREF_FEED);
         String keywords = intent == null ? null : intent.getStringExtra(JobsCard.PREF_KEYWORDS);
+        String show = intent == null ? null : intent.getStringExtra(JobsCard.PREF_SHOW);
         if (apps == null && quick == null && clock == null && fake == null && greet == null && feed == null
-                && keywords == null) return false;
+                && keywords == null && show == null) return false;
         SharedPreferences prefs = getSharedPreferences(PREFS, 0);
         String stamp = intent.getStringExtra("stamp");
         if (stamp != null && stamp.equals(prefs.getString("stamp", null))) return false;
@@ -334,6 +336,11 @@ public class MainActivity extends Activity {
             keywords = keywords.trim();
             if (keywords.isEmpty() || keywords.equalsIgnoreCase("none")) e.remove(JobsCard.PREF_KEYWORDS);
             else e.putString(JobsCard.PREF_KEYWORDS, keywords);
+        }
+        // "all": with keywords, list every job and star the matching ones. Anything else: only those.
+        if (show != null) {
+            if (show.trim().equalsIgnoreCase("all")) e.putString(JobsCard.PREF_SHOW, "all");
+            else e.remove(JobsCard.PREF_SHOW);
         }
         // Set only by install.sh's FAKE_INPUT=1, which also installs the throwaway input itself.
         // It is for an emulator, which has no HDMI ports, and never for a real TV.

@@ -53,10 +53,12 @@ import java.util.regex.Pattern;
 //   --es greet "Anna"                          the name in the greeting
 //   --es keywords "strategy,innovation,..."    show only jobs with one of these words in the title
 //                                              ("-some phrase" leaves a phrase out); none = every job
+//   --es show all                              with keywords: show every job, the matching ones first
+//                                              and marked with a star (default: only the matching ones)
 //   --es feed <url>                            another jobs.json
 // The name and the words stay on the TV; the public jobs.json has every job.
 final class JobsCard {
-    static final String PREF_GREET = "greet", PREF_FEED = "feed", PREF_KEYWORDS = "keywords";
+    static final String PREF_GREET = "greet", PREF_FEED = "feed", PREF_KEYWORDS = "keywords", PREF_SHOW = "show";
     static final String PREF_JSON = "jobsjson", PREF_FETCHED = "jobsfetched";
     static final String DEFAULT_FEED = "https://raw.githubusercontent.com/alessio0valentini/tv-home/main/jobs.json";
     private static final long EVERY_MS = 3 * 60 * 60 * 1000L, RETRY_MS = 10 * 60 * 1000L;
@@ -103,7 +105,7 @@ final class JobsCard {
     static final class Job {
         String agency, badge, title, grade, location, deadline, url;
         Date due;
-        boolean isNew, remote;
+        boolean isNew, remote, forYou;
         List<String> words = new ArrayList<>();
         List<String> qr;
     }
@@ -115,7 +117,9 @@ final class JobsCard {
     private final LinearLayout card;
     private final GradientDrawable bg = new GradientDrawable();
     private final List<Job> jobs = new ArrayList<>();
-    private boolean filtered; // keywords are set, so jobs holds only the matching ones
+    private boolean filtered; // keywords are set: jobs holds only the matching ones, unless showAll
+    private boolean showAll;  // keywords are set and "show all": every job, the matching ones starred
+    private int mine;         // how many of jobs match the keywords
     private Date updated;
     private String scope = ""; // what the feed covers, e.g. "P3 e P4, a Roma o da remoto"
     private int sitesOk;
@@ -207,6 +211,8 @@ final class JobsCard {
         sitesOk = 0;
         String kw = prefs.getString(PREF_KEYWORDS, null);
         filtered = kw != null && !kw.trim().isEmpty();
+        showAll = filtered && "all".equalsIgnoreCase(prefs.getString(PREF_SHOW, ""));
+        mine = 0;
         if (json == null) return false;
         try {
             JSONObject o = new JSONObject(json);
@@ -244,7 +250,9 @@ final class JobsCard {
                 job.isNew = seen != null && now - seen.getTime() < NEW_MS;
                 if (filtered) {
                     job.words = matches(job.title, wanted, skip);
-                    if (job.words.isEmpty()) continue;
+                    job.forYou = !job.words.isEmpty();
+                    if (!job.forYou && !showAll) continue;
+                    if (job.forYou) mine++;
                 }
                 JSONArray qr = j.optJSONArray("qr");
                 if (qr != null) {
@@ -254,6 +262,7 @@ final class JobsCard {
                 jobs.add(job);
             }
             Collections.sort(jobs, (x, y) -> {
+                if (x.forYou != y.forYou) return x.forYou ? -1 : 1;
                 if (x.isNew != y.isNew) return x.isNew ? -1 : 1;
                 if (x.due == null || y.due == null) return x.due == null ? (y.due == null ? 0 : 1) : -1;
                 return x.due.compareTo(y.due);
@@ -313,12 +322,14 @@ final class JobsCard {
 
         int fresh = 0;
         for (Job j : jobs) if (j.isNew) fresh++;
+        boolean onlyMine = filtered && !showAll;
         String summary;
         if (json == null) summary = "sto cercando le posizioni aperte…";
         else if (!ok) summary = "non riesco a leggere la lista delle posizioni adesso.";
-        else if (jobs.isEmpty()) summary = "oggi nessuna posizione " + (filtered ? "per te." : "aperta.");
-        else if (jobs.size() == 1) summary = "c'è 1 posizione " + (filtered ? "per te" : "aperta");
-        else summary = "ci sono " + jobs.size() + " posizioni " + (filtered ? "per te" : "aperte");
+        else if (jobs.isEmpty()) summary = "oggi nessuna posizione " + (onlyMine ? "per te." : "aperta.");
+        else if (jobs.size() == 1) summary = "c'è 1 posizione " + (onlyMine ? "per te" : "aperta");
+        else summary = "ci sono " + jobs.size() + " posizioni " + (onlyMine ? "per te" : "aperte");
+        if (showAll && !jobs.isEmpty()) summary += " · " + (mine == 0 ? "nessuna" : "★ " + mine) + " per te";
         if (fresh == 1) summary += " · 1 nuova";
         else if (fresh > 1) summary += " · " + fresh + " nuove";
         if (updated != null && System.currentTimeMillis() - updated.getTime() > STALE_MS)
@@ -371,6 +382,7 @@ final class JobsCard {
         LinearLayout r = new LinearLayout(a);
         r.setOrientation(LinearLayout.HORIZONTAL);
         r.setGravity(Gravity.CENTER_VERTICAL);
+        if (showAll && j.forYou) r.addView(star(24), gap(10));
         if (j.isNew) r.addView(pill("NUOVA", GOLD, 0xFF1A1206, 16), gap(10));
         r.addView(pill(j.badge, agencyColor(j.badge), Color.WHITE, 17), gap(14));
         TextView title = text(24, 0xEBFFFFFF, regular);
@@ -420,6 +432,7 @@ final class JobsCard {
             LinearLayout top = new LinearLayout(a);
             top.setOrientation(LinearLayout.HORIZONTAL);
             top.setGravity(Gravity.CENTER_VERTICAL);
+            if (showAll && j.forYou) top.addView(star(28), gap(12));
             if (j.isNew) top.addView(pill("NUOVA", GOLD, 0xFF1A1206, 16), gap(12));
             TextView t = text(28, Color.WHITE, semibold);
             t.setText(j.title);
@@ -446,7 +459,7 @@ final class JobsCard {
             item.setOnClickListener(v -> showJob(j));
             list.addView(item);
         }
-        String head = filtered ? "Posizioni per te" : "Posizioni aperte";
+        String head = filtered && !showAll ? "Posizioni per te" : "Posizioni aperte";
         String note = updated == null ? null : (scope.isEmpty() ? "Aggiornato " : scope + " · aggiornato ")
                 + when(updated) + (sitesOk > 0 ? " · " + sitesOk + " siti ONU" : "");
         sidePanel(head, note, list, px(920), false);
@@ -566,6 +579,13 @@ final class JobsCard {
     }
 
     // ---- small pieces ----
+
+    // The mark on a job that matches the keywords, when the others are shown too.
+    private TextView star(int size) {
+        TextView t = text(size, GOLD, semibold);
+        t.setText("★");
+        return t;
+    }
 
     private TextView pill(String label, int fill, int ink, int size) {
         TextView t = text(size, ink, semibold);

@@ -125,6 +125,17 @@ if [ "$JOBS_SAMPLES" = 1 ]; then
   shot empty
   echo "   one job and no jobs shown right"
 
+  # "Show all": every job, the ones with the keywords first and starred.
+  adb -s "$TV" shell am start -n com.ansub.tvhome/.MainActivity --es stamp "$(date +%s%N)" \
+    --es show all --es feed "$url/many.json" >/dev/null
+  wait_text 'ci sono 8 posizioni aperte · ★ 5 per te' || fail "show all didn't list all 8 jobs with 5 starred"
+  ui | grep -q 'text="★"' || fail "show all: the matching jobs have no star"
+  shot all
+  feed empty
+  wait_text 'ci sono 3 posizioni aperte · nessuna per te' || fail "show all didn't list the 3 non-matching jobs"
+  shot all-none
+  echo "   show all lists every job, matching ones starred"
+
   kill "$server" 2>/dev/null || true
   adb -s "$TV" reverse --remove tcp:8765 >/dev/null 2>&1 || true
 fi
