@@ -30,7 +30,7 @@ def job(n, agency, title, days, new=False, grade="P-3", remote=False):
 
 def feed(jobs):
     return {"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "count": len(jobs),
-            "scope": "P3 e P4 a Roma o da remoto; da remoto anche consulenze di pari livello",
+            "scope": "solo posti P3 e P4, a Roma o da remoto",
             "sources": {f"site{i}": {"ok": True, "count": 0} for i in range(11)}, "jobs": jobs}
 
 
@@ -42,7 +42,7 @@ MATCHING = [
     job(3, "Department of Economic and Social Affairs", "Strategic Planning Officer", 4, grade="P-3/P-4"),
     job(4, "IFAD", "Programme Management Officer, Digital Transformation and Corporate Strategy for Rural Finance", 20,
         grade="P-4"),
-    job(5, "UNOPS", "Strategy and Partnerships Specialist", None, grade="IICA-2 ≈ P-3", remote=True),
+    job(5, "UNDP", "Strategy and Partnerships Specialist", None, remote=True),
 ]
 OTHERS = [
     job(6, "FAO", "Investigator", 3),

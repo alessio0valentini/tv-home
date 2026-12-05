@@ -22,7 +22,7 @@ import time
 import urllib.parse
 from datetime import datetime, timedelta
 
-from scraper.common import REMOTE, check_paging, equivalent_grade, get_json, is_grade, is_remote, job, place
+from scraper.common import REMOTE, check_paging, get_json, is_grade, is_remote, job, place
 
 PAGE = 100
 MAX_PAGES = 30
@@ -133,10 +133,7 @@ def fetch_wanted(agency, host, site):
         title = d.get("Title") or req.get("Title") or ""
         g = grade(d, title)
         if not is_grade(g):
-            # A remote service contract at an equivalent level (UNDP's "IPSA-10") counts too.
-            g = equivalent_grade(g) if where == REMOTE else ""
-            if not g:
-                continue
+            continue   # service contracts ("IPSA-10", "NPSA-8") are not P-3/P-4 staff posts
         out.append(job(
             flex(d, "Agency") or agency,
             req["Id"],

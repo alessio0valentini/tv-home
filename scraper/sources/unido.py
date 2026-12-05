@@ -9,8 +9,8 @@ The "locationsearch" box does not filter (it returns every job), so the whole li
   * Rome     -> the "Location" column, e.g. "Rome, Italy" (ITPO Italy).
   * remote   -> a "Location" like "Home-based".
   * grade    -> the "Grade" column ("P3", "P4", "G5", "NOD", "ISA-P3", ...). "ISA-xx" rows are
-                consultancies (Individual Service Agreements at a P-equivalent level), not posts:
-                only home-based ones are kept (all of them if INCLUDE_ISA is set).
+                consultancies (Individual Service Agreements at a P-equivalent level), not posts,
+                so they are left out unless INCLUDE_ISA is set.
   * deadline -> the "Application Deadline" column, "04-Nov-2026".
 Column positions are looked up by their header labels on every run; a renamed column raises.
 """
@@ -21,7 +21,7 @@ import re
 import time
 import urllib.parse
 
-from scraper.common import check_paging, equivalent_grade, get, is_grade, is_place, is_remote, job
+from scraper.common import check_paging, get, is_grade, is_place, job
 
 AGENCY = "UNIDO"
 
@@ -96,13 +96,9 @@ def fetch():
     for r in list_rows():
         if not is_place(r["location"]) or not is_grade(r["grade"]):
             continue
-        grade = r["grade"]
-        if re.match(r"\s*ISA\b", grade, re.I):
-            # A consultancy at a P level: only the home-based ones, labelled as what they are.
-            if not (INCLUDE_ISA or is_remote(r["location"])):
-                continue
-            grade = equivalent_grade(grade) or grade
-        out.append(job(AGENCY, r["id"], r["title"], grade, r["location"], _deadline(r["deadline"]), r["url"]))
+        if not INCLUDE_ISA and re.match(r"\s*ISA\b", r["grade"], re.I):
+            continue   # "ISA-P3" is a consultancy at P-3 level, not a P-3 post
+        out.append(job(AGENCY, r["id"], r["title"], r["grade"], r["location"], _deadline(r["deadline"]), r["url"]))
     return out
 
 

@@ -15,7 +15,8 @@
 # On Google TV (Chromecast with Google TV and others) the TV's own home screen is left on.
 # GOOGLE_TV=1 turns it off anyway; only do that if you can reconnect over USB or port 5555.
 #
-# Uses out/tvhome.apk if you built it, otherwise downloads the latest release.
+# Uses out/tvhome.apk if you built it, otherwise dist/tvhome.apk (the tested build kept in this
+# repository), otherwise downloads the latest release.
 set -e
 cd "$(dirname "$0")"
 
@@ -43,6 +44,7 @@ case "$state" in
 esac
 
 APK=out/tvhome.apk
+[ -f "$APK" ] || APK=dist/tvhome.apk
 if [ ! -f "$APK" ]; then
   APK=$(mktemp -d)/tvhome.apk
   echo "Downloading the home screen…"
