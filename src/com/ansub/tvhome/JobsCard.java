@@ -546,7 +546,8 @@ final class JobsCard {
             TextView n = text(21, 0x99FFFFFF, regular);
             n.setText(note);
             n.setPadding(px(24), px(8), px(24), 0);
-            oneLine(n);
+            n.setMaxLines(2);
+            n.setEllipsize(TextUtils.TruncateAt.END);
             box.addView(n);
         }
         ScrollView scroll = new ScrollView(a);

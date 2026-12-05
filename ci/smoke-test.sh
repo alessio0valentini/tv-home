@@ -120,7 +120,7 @@ if [ "$JOBS_SAMPLES" = 1 ]; then
   shot one
   feed empty
   wait_text 'nessuna posizione per te' || fail "the card didn't show the empty state"
-  wait_text 'P3 e P4, a Roma o da remoto' || fail "the empty card doesn't say what the search covers"
+  wait_text 'P3 e P4 a Roma o da remoto' || fail "the empty card doesn't say what the search covers"
   wait_text 'Controllo 11 siti ONU' || fail "the empty card doesn't say the search goes on"
   shot empty
   echo "   one job and no jobs shown right"

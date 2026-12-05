@@ -45,6 +45,27 @@ def pretty_grade(text):
     return " ".join(re.sub(r"(?<![A-Za-z])P\s*-?\s*(\d)(?!\d)", r"P-\1", text or "").split())
 
 
+# Contractor and consultant levels that ask for the experience of a P-3 or P-4 (5 and 7 years with a
+# Master's). They are not staff posts. Only remote ones are listed: the label says what they are.
+#   UNOPS  IICA-2 / IICA-3    (its indicative chart pairs them with P3 / P4)
+#   UNDP   IPSA-10 / IPSA-11  (5 / 7 years of experience, as P-3 / P-4)
+#   UNIDO  ISA-P3 / ISA-P4    (Individual Service Agreement at that P level)
+_EQUIVALENT = (
+    (re.compile(r"\bIICA[\s-]*([23])\b", re.I), "IICA-{}", {"2": "P-3", "3": "P-4"}),
+    (re.compile(r"\bIPSA[\s-]*(10|11)\b", re.I), "IPSA-{}", {"10": "P-3", "11": "P-4"}),
+    (re.compile(r"\bISA\s*-?\s*P\s*-?\s*([34])\b", re.I), "ISA", {"3": "P-3", "4": "P-4"}),
+)
+
+
+def equivalent_grade(text):
+    """'IICA 2' -> 'IICA-2 ≈ P-3', 'IPSA-11' -> 'IPSA-11 ≈ P-4', 'ISA-P3' -> 'ISA ≈ P-3'; '' otherwise."""
+    for rx, name, levels in _EQUIVALENT:
+        m = rx.search(text or "")
+        if m:
+            return f"{name.format(m[1])} ≈ {levels[m[1]]}"
+    return ""
+
+
 # "Rome", "Roma", "Rome, Italy", "ITA-Rome" count; "Romania" and "Bucharest, Romania" don't.
 _ROME = re.compile(r"\b(rome|roma)\b", re.I)
 

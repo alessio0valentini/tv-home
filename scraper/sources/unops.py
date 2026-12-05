@@ -23,7 +23,7 @@ import re
 import time
 from datetime import datetime
 
-from scraper.common import get, is_grade, is_place, job, place
+from scraper.common import REMOTE, equivalent_grade, get, is_grade, is_place, job, place
 
 AGENCY = "UNOPS"
 
@@ -107,12 +107,15 @@ def fetch():
         time.sleep(DELAY)
         d = _details(r["url"])
         level = d.get("Contract Level", "")
-        if not is_grade(level):
-            continue
-        grade = re.sub(r"^\s*(IP|NP)\s+", "", level)
         duty = d.get("Duty Station(s)") or r["duty"]
-        out.append(job(AGENCY, r["id"], d.get("Position Title") or r["title"], grade,
-                       place(duty) or place(r["duty"]),
+        where = place(duty) or place(r["duty"])
+        if is_grade(level):
+            grade = re.sub(r"^\s*(IP|NP)\s+", "", level)   # a staff post: "IP P-3"
+        elif where == REMOTE and equivalent_grade(level):
+            grade = equivalent_grade(level)                 # a home-based contractor post: "IICA 2"
+        else:
+            continue
+        out.append(job(AGENCY, r["id"], d.get("Position Title") or r["title"], grade, where,
                        _deadline(d.get("Posting End Date", "")), r["url"]))
     return out
 

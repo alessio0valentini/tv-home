@@ -19,7 +19,7 @@ from scraper.common import is_grade, is_place
 SOURCES = ["fao", "wfp", "ifad", "unsecretariat", "undp", "unhcr", "unido", "unicef", "iom", "ilo", "unops"]
 OUT = "jobs.json"
 # What the list covers, in the TV's language; the home screen shows it under an empty list.
-SCOPE = "P3 e P4, a Roma o da remoto"
+SCOPE = "P3 e P4 a Roma o da remoto; da remoto anche consulenze di pari livello"
 
 
 def qr_rows(url):

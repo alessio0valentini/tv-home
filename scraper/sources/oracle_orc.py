@@ -22,7 +22,7 @@ import time
 import urllib.parse
 from datetime import datetime, timedelta
 
-from scraper.common import REMOTE, check_paging, get_json, is_grade, is_remote, job, place
+from scraper.common import REMOTE, check_paging, equivalent_grade, get_json, is_grade, is_remote, job, place
 
 PAGE = 100
 MAX_PAGES = 30
@@ -116,11 +116,16 @@ def remote_workplace(req):
     return (req.get("WorkplaceTypeCode") or "").upper() == "ORA_REMOTE" or is_remote(req.get("WorkplaceType"))
 
 
+# Titles often carry the arrangement: "Programme Specialist - IPSA 10 - Home based".
+_HOME_BASED_TITLE = re.compile(r"\bhome[\s-]*based\b", re.I)
+
+
 def fetch_wanted(agency, host, site):
     """Every open P-3/P-4 requisition whose location is Rome or that is done from anywhere."""
     out = []
     for req in list_requisitions(host, site):
-        where = place(*locations(req)) or (REMOTE if remote_workplace(req) else "")
+        remote = remote_workplace(req) or bool(_HOME_BASED_TITLE.search(req.get("Title") or ""))
+        where = place(*locations(req)) or (REMOTE if remote else "")
         if not where:
             continue
         time.sleep(DELAY)
@@ -128,7 +133,10 @@ def fetch_wanted(agency, host, site):
         title = d.get("Title") or req.get("Title") or ""
         g = grade(d, title)
         if not is_grade(g):
-            continue
+            # A remote service contract at an equivalent level (UNDP's "IPSA-10") counts too.
+            g = equivalent_grade(g) if where == REMOTE else ""
+            if not g:
+                continue
         out.append(job(
             flex(d, "Agency") or agency,
             req["Id"],
