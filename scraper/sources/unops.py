@@ -23,7 +23,7 @@ import re
 import time
 from datetime import datetime
 
-from scraper.common import get, is_grade, is_place, job, place
+from scraper.common import get, is_grade, is_place, job, place, strip_html
 
 AGENCY = "UNOPS"
 
@@ -85,7 +85,9 @@ def _all_jobs():
 
 
 def _details(url):
-    fields = {_text(k).rstrip(":"): _text(v) for k, v in _DETAIL_FIELD.findall(get(url))}
+    page = get(url)
+    fields = {_text(k).rstrip(":"): _text(v) for k, v in _DETAIL_FIELD.findall(page)}
+    fields["_text"] = strip_html(page)
     if "Contract Level" not in fields and "Contract Type" not in fields:
         raise RuntimeError(f"UNOPS: no Contract Level/Type on {url} (site changed?)")
     return fields
@@ -114,6 +116,7 @@ def fetch():
         grade = re.sub(r"^\s*(IP|NP)\s+", "", level)   # "IP P-3" -> "P-3"
         out.append(job(AGENCY, r["id"], d.get("Position Title") or r["title"], grade, where,
                        _deadline(d.get("Posting End Date", "")), r["url"]))
+        out[-1]["text"] = d["_text"]
     return out
 
 

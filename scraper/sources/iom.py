@@ -22,7 +22,7 @@ import re
 import time
 
 from scraper.common import REMOTE, is_grade, is_remote, is_rome, job
-from scraper.sources.oracle_orc import (DELAY, deadline_from_utc, grade, list_requisitions, locations,
+from scraper.sources.oracle_orc import (DELAY, deadline_from_utc, description, grade, list_requisitions, locations,
                                         remote_workplace, requisition_details)
 
 AGENCY = "IOM"
@@ -70,6 +70,7 @@ def fetch():
         out.append(job(AGENCY, req["Id"], title, g, where,
                        req.get("PostingEndDate") or deadline_from_utc(d.get("ExternalPostedEndDate")),
                        f"https://{HOST}/hcmUI/CandidateExperience/en/sites/{SITE}/job/{req['Id']}"))
+        out[-1]["text"] = description(d)
     return out
 
 

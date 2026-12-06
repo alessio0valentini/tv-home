@@ -106,6 +106,7 @@ def fetch():
         out.append(job(AGENCY, jid, info.get("title") or p.get("title"), grade,
                        next((l for l in locs if is_rome(l)), where), deadline,
                        info.get("externalUrl") or PUBLIC + p["externalPath"]))
+        out[-1]["text"] = " ".join(text.split())
     return out
 
 

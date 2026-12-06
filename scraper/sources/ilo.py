@@ -23,7 +23,7 @@ import re
 import time
 import urllib.parse
 
-from scraper.common import check_paging, is_grade, is_rome, job, place, post_json
+from scraper.common import check_paging, is_grade, is_rome, job, page_text, place, post_json
 
 AGENCY = "ILO"
 
@@ -102,6 +102,7 @@ def fetch():
         slug = r.get("unifiedUrlTitle") or r.get("urlTitle") or urllib.parse.quote(title.replace(" ", "-"))
         out.append(job(AGENCY, jid, title, grade, next((l for l in locs if is_rome(l)), where),
                        _deadline(r.get("unifiedStandardEnd")), f"{SITE}/job/{slug}/{jid}-{locale}/"))
+        out[-1]["text"] = page_text(out[-1]["url"])
     return out
 
 

@@ -21,7 +21,7 @@ import re
 import time
 import urllib.parse
 
-from scraper.common import check_paging, get, is_grade, is_place, job
+from scraper.common import check_paging, get, is_grade, is_place, job, page_text
 
 AGENCY = "UNIDO"
 
@@ -99,6 +99,7 @@ def fetch():
         if not INCLUDE_ISA and re.match(r"\s*ISA\b", r["grade"], re.I):
             continue   # "ISA-P3" is a consultancy at P-3 level, not a P-3 post
         out.append(job(AGENCY, r["id"], r["title"], r["grade"], r["location"], _deadline(r["deadline"]), r["url"]))
+        out[-1]["text"] = page_text(r["url"])
     return out
 
 

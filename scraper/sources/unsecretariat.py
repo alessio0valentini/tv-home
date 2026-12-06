@@ -24,7 +24,7 @@ import sys
 import time
 from datetime import datetime, timedelta, timezone
 
-from scraper.common import is_grade, is_place, job, place, post_json
+from scraper.common import is_grade, is_place, job, place, post_json, strip_html
 
 AGENCY = "UN Secretariat"
 
@@ -134,6 +134,7 @@ def fetch():
         grade = it.get("jobLevel") or jl.get("code") or level
         out.append(job(agency, it["jobId"], it.get("postingTitle") or it.get("jobTitle"), grade,
                        where, deadline_from_utc(end), PUBLIC.format(it["jobId"])))
+        out[-1]["text"] = strip_html(it.get("jobDescription"))
     return out
 
 

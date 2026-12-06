@@ -22,7 +22,7 @@ import time
 import urllib.parse
 from datetime import datetime, timedelta
 
-from scraper.common import REMOTE, check_paging, get_json, is_grade, is_remote, job, place
+from scraper.common import REMOTE, check_paging, get_json, is_grade, is_remote, job, place, strip_html
 
 PAGE = 100
 MAX_PAGES = 30
@@ -111,6 +111,12 @@ def grade(details, title):
     return next((g for g in cands if is_grade(g)), cands[0] if cands else "")
 
 
+def description(details):
+    """The posting's text: summary, description, responsibilities and qualifications."""
+    return strip_html(" ".join(details.get(k) or "" for k in (
+        "ShortDescriptionStr", "ExternalDescriptionStr", "ExternalResponsibilitiesStr", "ExternalQualificationsStr")))
+
+
 def remote_workplace(req):
     """True if ORC's own workplace field says the job is done from anywhere ('Remote', not 'Hybrid')."""
     return (req.get("WorkplaceTypeCode") or "").upper() == "ORA_REMOTE" or is_remote(req.get("WorkplaceType"))
@@ -143,4 +149,5 @@ def fetch_wanted(agency, host, site):
             deadline_from_utc(d.get("ExternalPostedEndDate")),
             f"https://{host}/hcmUI/CandidateExperience/en/sites/{site}/job/{req['Id']}",
         ))
+        out[-1]["text"] = description(d)
     return out

@@ -5,6 +5,7 @@ A GitHub Action runs it every morning and commits jobs.json; the TV's home scree
 
 Each module in scraper/sources has fetch() -> list of job dicts (see scraper/common.py).
 A source that fails keeps its jobs from the last good run, so one broken site never empties the card.
+Every job is rated against scraper/profile.py (see match.py): the TV shows the ones with stars.
 """
 import datetime as dt
 import importlib
@@ -14,12 +15,13 @@ import sys
 import traceback
 
 from scraper.common import is_grade, is_place
+from scraper.match import rate
 
 # One module per agency (or group of agencies) in scraper/sources.
 SOURCES = ["fao", "wfp", "ifad", "unsecretariat", "undp", "unhcr", "unido", "unicef", "iom", "ilo", "unops"]
 OUT = "jobs.json"
 # What the list covers, in the TV's language; the home screen shows it under an empty list.
-SCOPE = "solo posti P3 e P4, a Roma o da remoto"
+SCOPE = "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo"
 
 
 def qr_rows(url):
@@ -92,12 +94,17 @@ def main():
         seen_titles.add(key)
         # On the very first run nothing is "new": everything was simply already open.
         j["first_seen"] = first_seen.get(j["id"], today if prev is not None else "")
+        # How well it fits the profile: 0 to 3 stars, why, or why not. A job kept from an earlier
+        # run (its source failed today) has no text and keeps the rating it got then.
+        if "text" in j or "fit" not in j:
+            r = rate(j["title"], j.pop("text", ""))
+            j["fit"], j["why"], j["no"] = r["fit"], ", ".join(r["why"]), r["no"]
         if j.get("url"):
             qr = qr_rows(j["url"])
             if qr:
                 j["qr"] = qr
         jobs.append(j)
-    jobs.sort(key=lambda j: (j["deadline"] or "9999", j["agency"], j["title"]))
+    jobs.sort(key=lambda j: (-j["fit"], j["deadline"] or "9999", j["agency"], j["title"]))
 
     out = {
         "updated": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -109,7 +116,7 @@ def main():
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
         f.write("\n")
-    print(f"{len(jobs)} jobs ({SCOPE}) written to {OUT}")
+    print(f"{len(jobs)} jobs, {sum(j['fit'] > 0 for j in jobs)} with stars ({SCOPE}) written to {OUT}")
 
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
@@ -119,8 +126,8 @@ def main():
                 f.write(f"| {name} | {'✅' if s['ok'] else '❌'} | {s['count']} | {s.get('error', '')} |\n")
             f.write("\n")
             for j in jobs:
-                f.write(f"- **{j['agency']}** {j['title']} — {j['grade']}, {j['location']} — "
-                        f"{j['deadline'] or 'no deadline'} — {j['url']}\n")
+                f.write(f"- {'★' * j['fit'] or '·'} **{j['agency']}** {j['title']} — {j['grade']}, {j['location']} — "
+                        f"{j['deadline'] or 'no deadline'} — {j['why'] or j['no'] or 'pochi punti'} — {j['url']}\n")
     return 0
 
 

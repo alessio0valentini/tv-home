@@ -19,8 +19,9 @@ import json
 import re
 import sys
 import time
+import urllib.parse
 
-from scraper.common import check_paging, get, is_grade, is_place, job, place, post_json
+from scraper.common import check_paging, get, is_grade, is_place, job, place, post_json, strip_html
 
 AGENCY = "FAO"
 
@@ -191,6 +192,8 @@ def fetch():
             continue
         out.append(job(AGENCY, no, title, grade or title, _display_location(locations), _iso_date(closing),
                        DETAIL_URL.format(no=no, lang=lang)))
+        # The page stores its long texts URL-encoded behind a "!*!" marker.
+        out[-1]["text"] = " ".join(strip_html(urllib.parse.unquote(v[3:])) for v in values if v.startswith("!*!"))
     if candidates and not parsed:
         raise RuntimeError(f"FAO: none of {len(candidates)} job pages could be read: page format changed?")
     if parsed >= 3 and not graded:

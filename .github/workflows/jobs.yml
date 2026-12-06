@@ -26,6 +26,8 @@ jobs:
           python-version: "3.12"
       - name: QR codes for the job links
         run: pip install --quiet segno==1.6.6
+      - name: Check the rating rules
+        run: python3 -m unittest scraper.test_match
       - name: Find the jobs
         run: python3 -m scraper.jobs
       - name: Save jobs.json

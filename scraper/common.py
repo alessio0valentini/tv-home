@@ -1,4 +1,5 @@
 """Small helpers shared by every source. Standard library only."""
+import html
 import json
 import re
 import ssl
@@ -15,6 +16,21 @@ def get(url, headers=None):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*", **(headers or {})})
     with urllib.request.urlopen(req, timeout=TIMEOUT, context=_ctx) as r:
         return r.read().decode(r.headers.get_content_charset() or "utf-8", "replace")
+
+
+def strip_html(fragment):
+    """HTML -> plain text on one line (tags, scripts and styles removed, entities decoded)."""
+    t = re.sub(r"(?is)<(script|style)\b.*?</\1>", " ", fragment or "")
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", t)).split())
+
+
+def page_text(url):
+    """The text of a job's public page, for scoring only: '' if it can't be read."""
+    try:
+        return strip_html(get(url))
+    except Exception as e:  # the description is a nice-to-have, never a reason to lose the job
+        print(f"no description from {url}: {e}", file=sys.stderr)
+        return ""
 
 
 def get_json(url, headers=None):
@@ -96,7 +112,9 @@ def check_paging(name, got, total, slack=0.1):
 
 def job(agency, jid, title, grade, location, deadline, url):
     """The one shape every source returns. location: where the post is ('Rome, Italy', ...) or
-    any text that says remote ('Home based'), which is stored as 'Remote'."""
+    any text that says remote ('Home based'), which is stored as 'Remote'.
+    A source may also set job["text"], the posting's full text: jobs.py scores it against the
+    profile and then drops it, so it never reaches jobs.json."""
     remote = is_remote(location) and not is_rome(location)
     return {
         "id": f"{agency}-{jid}",

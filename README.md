@@ -3,6 +3,8 @@
 > a **Roma** o **da remoto**.
 >
 > - `scraper/` legge i siti di lavoro delle agenzie (FAO, WFP, IFAD e le altre ONU con uffici a Roma).
+> - `scraper/match.py` dà a ogni posizione da 0 a 3 stelle, confrontando titolo e descrizione con il
+>   profilo in `scraper/profile.py` (temi cercati, settori esclusi, lingue). La TV mostra quelle con stelle.
 > - `.github/workflows/jobs.yml` lo esegue due volte al giorno e salva `jobs.json`.
 > - La TV scarica solo `jobs.json` (pochi KB) ogni qualche ora: `src/com/ansub/tvhome/JobsCard.java`.
 > - Installazione: `GREET=<nome> KEYWORDS="parola1,parola2" sh install.sh <IP_TV> "app1,app2,..."`

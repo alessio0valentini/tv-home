@@ -84,8 +84,7 @@ if [ "$JOBS_SAMPLES" = 1 ]; then
   }
   focused() { ui | grep -o '<node[^>]*content-desc="Offerte di lavoro"[^>]*>' | grep -q 'focused="true"'; }
 
-  GREET=Test KEYWORDS="innovation,transformation,change,management,strategy" FEED="$url/many.json" \
-    YES=1 sh install.sh "$TV" >/dev/null
+  GREET=Test FEED="$url/many.json" YES=1 sh install.sh "$TV" >/dev/null
   adb -s "$TV" shell input keyevent KEYCODE_HOME
   wait_home || fail "home screen not in front after turning on the jobs card"
   wait_text 'text="Ciao Test,"' || fail "no jobs card"
@@ -93,8 +92,10 @@ if [ "$JOBS_SAMPLES" = 1 ]; then
   x=$(ui)
   echo "$x" | grep -q 'text="REMOTO"' || fail "the remote job has no REMOTO label on the card"
   echo "$x" | grep -q 'text="P4"' || fail "the P-4 job doesn't show its grade on the card"
-  ui | grep -q 'Climate Change Officer' && fail "a job without the keywords is on the card"
-  echo "   5 jobs for the keywords, the others left out"
+  echo "$x" | grep -q 'text="★★★"' || fail "the best job doesn't show its three stars first"
+  echo "$x" | grep -q 'Change Management Specialist' || fail "the three-star job isn't on the card"
+  ui | grep -q 'Climate Change Officer' && fail "a job with no stars is on the card"
+  echo "   5 jobs with stars, the others left out"
   shot many
 
   # Up from the apps reaches the card; OK opens the list, OK on a job its details with the QR code.
@@ -103,7 +104,9 @@ if [ "$JOBS_SAMPLES" = 1 ]; then
     adb -s "$TV" shell input keyevent KEYCODE_DPAD_CENTER
     wait_text 'text="Posizioni per te"' || fail "OK on the card didn't open the list"
     ui | grep -q 'Da remoto' || fail "the list doesn't say which jobs are remote"
-    ui | grep -q 'Climate Change Officer' && fail "a job without the keywords is in the list"
+    x=$(ui)
+    echo "$x" | grep -q 'Climate Change Officer' && fail "a job with no stars is in the list"
+    echo "$x" | grep -q 'Perché: ' || fail "the list doesn't say why a job fits"
     shot list
     adb -s "$TV" shell input keyevent KEYCODE_DPAD_CENTER
     wait_text 'Inquadra con il telefono' || fail "OK on a job didn't open its details with a QR code"
@@ -120,7 +123,7 @@ if [ "$JOBS_SAMPLES" = 1 ]; then
   shot one
   feed empty
   wait_text 'nessuna posizione per te' || fail "the card didn't show the empty state"
-  wait_text 'solo posti P3 e P4, a Roma o da remoto' || fail "the empty card doesn't say what the search covers"
+  wait_text 'scelti sul tuo profilo' || fail "the empty card doesn't say what the search covers"
   wait_text 'Controllo 11 siti ONU' || fail "the empty card doesn't say the search goes on"
   shot empty
   echo "   one job and no jobs shown right"
@@ -129,7 +132,7 @@ if [ "$JOBS_SAMPLES" = 1 ]; then
   adb -s "$TV" shell am start -n com.ansub.tvhome/.MainActivity --es stamp "$(date +%s%N)" \
     --es show all --es feed "$url/many.json" >/dev/null
   wait_text 'ci sono 8 posizioni aperte · ★ 5 per te' || fail "show all didn't list all 8 jobs with 5 starred"
-  ui | grep -q 'text="★"' || fail "show all: the matching jobs have no star"
+  ui | grep -q 'text="★★★"' || fail "show all: the jobs for you have no stars"
   shot all
   feed empty
   wait_text 'ci sono 3 posizioni aperte · nessuna per te' || fail "show all didn't list the 3 non-matching jobs"

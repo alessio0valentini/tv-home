@@ -243,6 +243,7 @@ def fetch():
         url = info.get("externalUrl") or PUBLIC + p["externalPath"]
         out.append(job(AGENCY, jid, info.get("title") or p.get("title"), grade,
                        _location(info, where), deadline, url))
+        out[-1]["text"] = text
     return out
 
 

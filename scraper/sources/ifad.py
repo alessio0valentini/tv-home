@@ -23,7 +23,7 @@ import sys
 import time
 import urllib.request
 
-from scraper.common import REMOTE, TIMEOUT, UA, is_grade, is_remote, is_rome, job
+from scraper.common import REMOTE, TIMEOUT, UA, is_grade, is_remote, is_rome, job, strip_html
 
 AGENCY = "IFAD"
 
@@ -152,6 +152,7 @@ def fetch():
         where = REMOTE if is_remote(location) and not is_rome(location) else "Rome, Italy"
         deadline = _iso_date(_field(f, "close date")) or _iso_date(closes.get(n, ""))
         out.append(job(AGENCY, jid, title, grade or title, where, deadline, url))
+        out[-1]["text"] = strip_html(detail)
 
     candidates = sum(1 for n in ids if ids[n].isdigit() and _maybe_wanted(locs.get(n, "")))
     if candidates and not parsed:

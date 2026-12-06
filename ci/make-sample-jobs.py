@@ -16,12 +16,13 @@ from scraper.jobs import qr_rows  # noqa: E402
 today = dt.date.today()
 
 
-def job(n, agency, title, days, new=False, grade="P-3", remote=False):
+def job(n, agency, title, days, new=False, grade="P-3", remote=False, fit=0, why=""):
     url = f"https://example.org/jobs/{agency.lower().replace(' ', '-')}/{n}"
     j = {"id": f"S-{n}", "agency": agency, "title": title, "grade": grade,
          "location": "Remote" if remote else "Rome, Italy", "remote": remote,
          "deadline": (today + dt.timedelta(days=days)).isoformat() if days is not None else "",
-         "url": url, "source": "sample", "first_seen": today.isoformat() if new else ""}
+         "url": url, "source": "sample", "first_seen": today.isoformat() if new else "",
+         "fit": fit, "why": why, "no": "" if fit else "altro settore"}
     qr = qr_rows(url)
     if qr:
         j["qr"] = qr
@@ -30,19 +31,22 @@ def job(n, agency, title, days, new=False, grade="P-3", remote=False):
 
 def feed(jobs):
     return {"updated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "count": len(jobs),
-            "scope": "solo posti P3 e P4, a Roma o da remoto",
+            "scope": "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo",
             "sources": {f"site{i}": {"ok": True, "count": 0} for i in range(11)}, "jobs": jobs}
 
 
-# Titles with one of the keywords (innovation, transformation, change, management, strategy) and
-# without; the card must show only the first kind.
+# Jobs the feed rates with one to three stars, and jobs with none; the card must show only the
+# first kind, the ones with most stars first.
 MATCHING = [
-    job(1, "FAO", "Innovation Officer (Digital Agriculture)", 0, new=True),
-    job(2, "WFP", "Change Management Specialist", 1, grade="P-4", remote=True),
-    job(3, "Department of Economic and Social Affairs", "Strategic Planning Officer", 4, grade="P-3/P-4"),
-    job(4, "IFAD", "Programme Management Officer, Digital Transformation and Corporate Strategy for Rural Finance", 20,
-        grade="P-4"),
-    job(5, "UNDP", "Strategy and Partnerships Specialist", None, remote=True),
+    job(1, "FAO", "Innovation Officer (Business Innovation)", 0, new=True, fit=2,
+        why="innovazione organizzativa, efficienza e processi"),
+    job(2, "WFP", "Change Management Specialist", 1, grade="P-4", remote=True, fit=3,
+        why="trasformazione e change management, riforma ONU e servizi comuni, efficienza e processi"),
+    job(3, "Department of Economic and Social Affairs", "Strategic Planning Officer", 4, grade="P-3/P-4", fit=2,
+        why="strategia e pianificazione, performance e risultati"),
+    job(4, "IFAD", "Programme Management Officer, Business Transformation and Corporate Strategy for Rural Finance", 20,
+        grade="P-4", fit=3, why="trasformazione e change management, strategia e pianificazione"),
+    job(5, "UNDP", "Programme Policy Officer", None, remote=True, fit=1, why="efficienza e processi, consulenza interna"),
 ]
 OTHERS = [
     job(6, "FAO", "Investigator", 3),
