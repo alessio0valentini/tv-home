@@ -1,7 +1,7 @@
 {
- "updated": "2026-12-05T20:43:54Z",
+ "updated": "2026-12-06T09:26:20Z",
  "count": 10,
- "scope": "solo posti P3 e P4, a Roma o da remoto",
+ "scope": "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo",
  "sources": {
   "fao": {
    "ok": true,
@@ -61,6 +61,9 @@
    "url": "https://job.ifad.org/psc/IFHRPRDE/CAREERS/JOBS/c/HRS_HRAM_FL.HRS_CG_SEARCH_FL.GBL?Page=HRS_APP_JBPST_FL&JobOpeningId=39245&PostingSeq=1&SiteId=1000&languageCd=ENG&FOCUS=Applicant",
    "source": "ifad",
    "first_seen": "2026-11-20",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
    "qr": [
     "fe9693e20123f8",
     "82971db7353208",
@@ -128,6 +131,9 @@
    "url": "https://wd3.myworkdaysite.com/recruiting/wfp/job_openings/job/Rome-Italy/Evaluation-Officer--P4-_JR128510",
    "source": "wfp",
    "first_seen": "2026-12-05",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
    "qr": [
     "fed01d98bf8",
     "82f0cda8208",
@@ -183,6 +189,9 @@
    "url": "https://wd3.myworkdaysite.com/recruiting/wfp/job_openings/job/Rome-Italy/Investigations-Officer-P3_JR128520",
    "source": "wfp",
    "first_seen": "2026-11-17",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
    "qr": [
     "feb68e3ecbf8",
     "822a73d51208",
@@ -242,6 +251,9 @@
    "url": "https://wd3.myworkdaysite.com/recruiting/wfp/job_openings/job/Rome-Italy/Advanced-Analytics-and-Digital-Product-Specialist_JR128634-3",
    "source": "wfp",
    "first_seen": "2026-11-24",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
    "qr": [
     "fe19f98350bf8",
     "820b0fd62ba08",
@@ -305,6 +317,9 @@
    "url": "https://job.ifad.org/psc/IFHRPRDE/CAREERS/JOBS/c/HRS_HRAM_FL.HRS_CG_SEARCH_FL.GBL?Page=HRS_APP_JBPST_FL&JobOpeningId=39368&PostingSeq=1&SiteId=1000&languageCd=ENG&FOCUS=Applicant",
    "source": "ifad",
    "first_seen": "2026-11-25",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
    "qr": [
     "fe96a3e20123f8",
     "82970db7353208",
@@ -372,6 +387,9 @@
    "url": "https://jobs.fao.org/careersection/fao_external/jobdetail.ftl?job=2602356&lang=en",
    "source": "fao",
    "first_seen": "2026-12-05",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
    "qr": [
     "fe24f1f3f8",
     "8263ad7a08",
@@ -423,6 +441,9 @@
    "url": "https://jobs.fao.org/careersection/fao_external/jobdetail.ftl?job=2602357&lang=en",
    "source": "fao",
    "first_seen": "2026-12-05",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
    "qr": [
     "fe25f1f3f8",
     "8262ad7a08",
@@ -474,6 +495,9 @@
    "url": "https://jobs.fao.org/careersection/fao_external/jobdetail.ftl?job=2602410&lang=en",
    "source": "fao",
    "first_seen": "2026-11-30",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
    "qr": [
     "fe3d71f3f8",
     "82732d7a08",
@@ -525,6 +549,9 @@
    "url": "https://jobs.fao.org/careersection/fao_external/jobdetail.ftl?job=2602442&lang=en",
    "source": "fao",
    "first_seen": "2026-12-03",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
    "qr": [
     "fe647fcbf8",
     "82524ef208",
@@ -576,6 +603,9 @@
    "url": "https://jobs.fao.org/careersection/fao_external/jobdetail.ftl?job=2602465&lang=en",
    "source": "fao",
    "first_seen": "2026-12-05",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
    "qr": [
     "fe0ff1f3f8",
     "8272ad7a08",
