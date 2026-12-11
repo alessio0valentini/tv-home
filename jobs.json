@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-11T05:59:47Z",
- "count": 11,
+ "updated": "2026-12-11T21:04:02Z",
+ "count": 12,
  "scope": "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo",
  "sources": {
   "fao": {
@@ -9,7 +9,7 @@
   },
   "wfp": {
    "ok": true,
-   "count": 3
+   "count": 4
   },
   "ifad": {
    "ok": true,
@@ -41,8 +41,9 @@
    "count": 0
   },
   "ilo": {
-   "ok": true,
-   "count": 0
+   "ok": false,
+   "count": 0,
+   "error": "RuntimeError: ILO (en_GB): paging got 19 of 23 jobs"
   },
   "unops": {
    "ok": true,
@@ -640,6 +641,68 @@
     "ba530fd0a8",
     "825340a2f8",
     "fea848af48"
+   ]
+  },
+  {
+   "id": "WFP-JR129107",
+   "agency": "WFP",
+   "title": "Investigations Officer P4",
+   "grade": "P-4",
+   "location": "Rome, Italy",
+   "remote": false,
+   "deadline": "2027-01-03",
+   "url": "https://wd3.myworkdaysite.com/recruiting/wfp/job_openings/job/Rome-Italy/Investigations-Officer-P4_JR129107",
+   "source": "wfp",
+   "first_seen": "2026-12-11",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
+   "qr": [
+    "fe40c9228bf8",
+    "82adebb49208",
+    "bae7088dd2e8",
+    "baf261fc9ae8",
+    "ba429f8e3ae8",
+    "8250c8d84208",
+    "feaaaaaaabf8",
+    "00a4988fc800",
+    "82dadfc12670",
+    "f52335ee7b70",
+    "6e5f56e1ff70",
+    "d4326586cbe0",
+    "8a9f69e193d0",
+    "e133064a1c28",
+    "92a5cfaa6710",
+    "053cdd275470",
+    "0b067d455500",
+    "4dd31c575d70",
+    "b6b5b29406a8",
+    "f43511e994f8",
+    "afa5ffa01fd8",
+    "388318d7a8e0",
+    "aab13a883ab0",
+    "d89478aec8e8",
+    "ffadffaaff98",
+    "25e3fa5f1928",
+    "378b697cbc50",
+    "75013dfb57f0",
+    "aa23c1d32ac8",
+    "b5586e52c348",
+    "8f4f8fde9f88",
+    "9dd59f4cb270",
+    "aa7c54050408",
+    "b9a8416e2ba0",
+    "0ad56c25fc00",
+    "78626d959ba8",
+    "9b7c8fa9dfd8",
+    "008a888f18f8",
+    "fe46fad0bab0",
+    "8200e8a2b8f0",
+    "ba486fe53fd8",
+    "ba2319cf8aa8",
+    "ba6bdb584ac8",
+    "82564e64d560",
+    "fea017a936d0"
    ]
   },
   {
