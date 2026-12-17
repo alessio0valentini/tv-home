@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-17T11:04:37Z",
- "count": 10,
+ "updated": "2026-12-17T17:58:22Z",
+ "count": 11,
  "scope": "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo",
  "sources": {
   "fao": {
@@ -13,7 +13,7 @@
   },
   "ifad": {
    "ok": true,
-   "count": 1
+   "count": 2
   },
   "unsecretariat": {
    "ok": true,
@@ -41,8 +41,9 @@
    "count": 0
   },
   "ilo": {
-   "ok": true,
-   "count": 0
+   "ok": false,
+   "count": 0,
+   "error": "RuntimeError: ILO (en_GB): paging got 22 of 25 jobs"
   },
   "unops": {
    "ok": true,
@@ -636,6 +637,76 @@
     "bab0ca5f60a500",
     "8232232abbc950",
     "fef41475a330f0"
+   ]
+  },
+  {
+   "id": "IFAD-39893",
+   "agency": "IFAD",
+   "title": "Finance Officer (Development Finance)",
+   "grade": "P-3",
+   "location": "Rome, Italy",
+   "remote": false,
+   "deadline": "2027-01-07",
+   "url": "https://job.ifad.org/psc/IFHRPRDE/CAREERS/JOBS/c/HRS_HRAM_FL.HRS_CG_SEARCH_FL.GBL?Page=HRS_APP_JBPST_FL&JobOpeningId=39893&PostingSeq=1&SiteId=1000&languageCd=ENG&FOCUS=Applicant",
+   "source": "ifad",
+   "first_seen": "2026-12-17",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
+   "qr": [
+    "fe755ddae2a3f8",
+    "8274938fd6b208",
+    "ba0e7644bd52e8",
+    "ba140d67672ae8",
+    "ba52bbfe4362e8",
+    "82a45c89d5a208",
+    "feaaaaaaaaabf8",
+    "002568898b7000",
+    "96b117fa49dd00",
+    "2d1afc408894c8",
+    "278f7ad58b1ed0",
+    "d9770737130cb0",
+    "6e075e7fbf8da0",
+    "59efc469a81700",
+    "7a7610fe1f2868",
+    "984c900b05b390",
+    "a2228564b939e0",
+    "bcd27f84060d68",
+    "838e0edb205038",
+    "acde5e5a2f3940",
+    "b61f23854da8b0",
+    "30faa459c8c1d0",
+    "1626f612b643f0",
+    "11c313314e8578",
+    "1f95c7f9eeffc8",
+    "c8b4b789ad98c8",
+    "8af45faa2a5a98",
+    "d8cd698c4db880",
+    "2f86acfedd4f80",
+    "e1e065d09a4138",
+    "7fc6ac85f68e78",
+    "847011dd475d50",
+    "ee76c7db6c8808",
+    "e48e367098d668",
+    "6235ecf4ae08e0",
+    "108174e2a3f620",
+    "8e225377d9c468",
+    "80a2e1d82d1858",
+    "8b745b1e252758",
+    "545baca7395c18",
+    "964110aafb5e40",
+    "5826b4f40a0f60",
+    "de069cef53de38",
+    "612c722d941688",
+    "1237dbff688fa8",
+    "00b82b891c0890",
+    "fe5ca7afd48af0",
+    "82a59f8ecf88a8",
+    "ba4e54ffbd9fc8",
+    "ba9f8ed5b5cb40",
+    "ba54bb987cd4c0",
+    "823e52eda7b890",
+    "fec865b2bf4130"
    ]
   }
  ]
