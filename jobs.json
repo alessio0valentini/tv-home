@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-18T10:39:23Z",
- "count": 9,
+ "updated": "2026-12-18T17:46:14Z",
+ "count": 10,
  "scope": "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo",
  "sources": {
   "fao": {
@@ -9,11 +9,12 @@
   },
   "wfp": {
    "ok": true,
-   "count": 3
+   "count": 4
   },
   "ifad": {
-   "ok": true,
-   "count": 2
+   "ok": false,
+   "count": 2,
+   "error": "HTTPError: HTTP Error 503: Service Unavailable"
   },
   "unsecretariat": {
    "ok": true,
@@ -41,9 +42,8 @@
    "count": 0
   },
   "ilo": {
-   "ok": false,
-   "count": 0,
-   "error": "RuntimeError: ILO (en_GB): paging got 22 of 26 jobs"
+   "ok": true,
+   "count": 0
   },
   "unops": {
    "ok": true,
@@ -397,6 +397,72 @@
     "ba530fd0a8",
     "825340a2f8",
     "fea848af48"
+   ]
+  },
+  {
+   "id": "WFP-JR129398",
+   "agency": "WFP",
+   "title": "Anticipatory Action (AA) Programme Manager, P4",
+   "grade": "P-4",
+   "location": "Rome, Italy",
+   "remote": false,
+   "deadline": "2027-01-03",
+   "url": "https://wd3.myworkdaysite.com/recruiting/wfp/job_openings/job/Rome-Italy/Anticipatory-Action--AA--Programme-Manager--P4_JR129398-2",
+   "source": "wfp",
+   "first_seen": "2026-12-18",
+   "fit": 0,
+   "why": "",
+   "no": "",
+   "qr": [
+    "fe3461fcc0bf8",
+    "8203978bcba08",
+    "baa0d4faa1ae8",
+    "bad4a164392e8",
+    "ba8effff142e8",
+    "82e9ea31b6208",
+    "feaaaaaaaabf8",
+    "00911a3ce0000",
+    "be300fe51abe0",
+    "25bf1246857e0",
+    "ea1f1928f5b98",
+    "d1c5105da7180",
+    "2769f4c77d970",
+    "2442858f55330",
+    "c3f431b6f8018",
+    "e862240353bc8",
+    "df4b29d64db60",
+    "54e694c358280",
+    "627193b656948",
+    "f0be4008c0f80",
+    "ab118bc67fa28",
+    "8962920f18780",
+    "ffdf97e462fb8",
+    "f8a1263aa68c8",
+    "faa41ea17eaf8",
+    "48da922b9d8c0",
+    "efba73e9fafb8",
+    "819d2adbb0018",
+    "7e86e7e31d960",
+    "7cbf9edf5d120",
+    "e3786b8c63e18",
+    "511218b420f00",
+    "770d8a69ef488",
+    "113131dca8510",
+    "e6498fcbc7258",
+    "18521d1e66818",
+    "dbf8a1633b4b8",
+    "6031f5cf0c530",
+    "479cbbc87afb8",
+    "715b5a3c86900",
+    "e29d0fe43ffb0",
+    "00b9763f8c8e0",
+    "fe3472b62ea98",
+    "82f4f63ab0888",
+    "bab237f11efb8",
+    "ba9007661cdc8",
+    "bacd95a157540",
+    "8252616353e48",
+    "fe8b49160d438"
    ]
   },
   {
