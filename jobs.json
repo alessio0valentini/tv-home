@@ -1,20 +1,19 @@
 {
- "updated": "2026-12-18T17:46:14Z",
- "count": 10,
+ "updated": "2026-12-19T10:09:35Z",
+ "count": 11,
  "scope": "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo",
  "sources": {
   "fao": {
    "ok": true,
-   "count": 4
+   "count": 5
   },
   "wfp": {
    "ok": true,
    "count": 4
   },
   "ifad": {
-   "ok": false,
-   "count": 2,
-   "error": "HTTPError: HTTP Error 503: Service Unavailable"
+   "ok": true,
+   "count": 2
   },
   "unsecretariat": {
    "ok": true,
@@ -42,8 +41,9 @@
    "count": 0
   },
   "ilo": {
-   "ok": true,
-   "count": 0
+   "ok": false,
+   "count": 0,
+   "error": "RuntimeError: ILO (en_GB): paging got 24 of 27 jobs"
   },
   "unops": {
    "ok": true,
@@ -665,6 +665,60 @@
     "ba54bb987cd4c0",
     "823e52eda7b890",
     "fec865b2bf4130"
+   ]
+  },
+  {
+   "id": "FAO-2602558",
+   "agency": "FAO",
+   "title": "Fishery Officer (Fisheries Management)",
+   "grade": "P-3",
+   "location": "Rome, Italy",
+   "remote": false,
+   "deadline": "2027-01-08",
+   "url": "https://jobs.fao.org/careersection/fao_external/jobdetail.ftl?job=2602558&lang=en",
+   "source": "fao",
+   "first_seen": "2026-12-19",
+   "fit": 0,
+   "why": "",
+   "no": "altro settore",
+   "qr": [
+    "fe2571f3f8",
+    "827b2d7a08",
+    "ba13e0b2e8",
+    "ba4d9302e8",
+    "ba3ee17ae8",
+    "82cc721a08",
+    "feaaaaabf8",
+    "0049de1800",
+    "96cb176d00",
+    "f97d0e2628",
+    "06beda0138",
+    "a85b36fb80",
+    "67685d5e18",
+    "6c1c5c8738",
+    "1a028b2ba8",
+    "49ef754c98",
+    "635b6c0768",
+    "2d85a72ad8",
+    "f607cec578",
+    "a42a5e3bb0",
+    "2a2905fa90",
+    "8df28eaf48",
+    "62909c4618",
+    "71ebb56c10",
+    "7aaacefe58",
+    "2d91d4a318",
+    "b344e746a8",
+    "716d76d7c0",
+    "dfb6478fa8",
+    "00c685b8c8",
+    "fe10005ad8",
+    "828474b8f0",
+    "ba6b8eefc8",
+    "ba8b06c9a0",
+    "ba1e5285f8",
+    "8224b75d00",
+    "feed0dfa18"
    ]
   }
  ]
