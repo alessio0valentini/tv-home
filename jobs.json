@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T17:12:45Z",
+ "updated": "2026-12-20T10:14:58Z",
  "count": 11,
  "scope": "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo",
  "sources": {
@@ -45,9 +45,8 @@
    "count": 0
   },
   "unops": {
-   "ok": false,
-   "count": 0,
-   "error": "RuntimeError: UNOPS: no result count on list page offset=0 (site changed?)"
+   "ok": true,
+   "count": 0
   }
  },
  "jobs": [
