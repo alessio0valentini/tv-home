@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-25T18:52:43Z",
- "count": 8,
+ "updated": "2026-12-26T11:06:11Z",
+ "count": 7,
  "scope": "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo",
  "sources": {
   "fao": {
    "ok": true,
-   "count": 3
+   "count": 2
   },
   "wfp": {
    "ok": true,
@@ -42,9 +42,8 @@
    "count": 0
   },
   "ilo": {
-   "ok": false,
-   "count": 0,
-   "error": "RuntimeError: ILO (en_GB): paging got 25 of 28 jobs"
+   "ok": true,
+   "count": 0
   },
   "unops": {
    "ok": true,
@@ -52,60 +51,6 @@
   }
  },
  "jobs": [
-  {
-   "id": "FAO-2602465",
-   "agency": "FAO",
-   "title": "Communication Officer (Forestry Initiatives and Programmes)",
-   "grade": "P-4",
-   "location": "Rome, Italy",
-   "remote": false,
-   "deadline": "2026-12-25",
-   "url": "https://jobs.fao.org/careersection/fao_external/jobdetail.ftl?job=2602465&lang=en",
-   "source": "fao",
-   "first_seen": "2026-12-05",
-   "fit": 0,
-   "why": "",
-   "no": "altro settore",
-   "qr": [
-    "fe0ff1f3f8",
-    "8272ad7a08",
-    "ba0ae0b2e8",
-    "ba5d9302e8",
-    "ba3ee17ae8",
-    "82e8721a08",
-    "feaaaaabf8",
-    "002fde1800",
-    "96ab176d00",
-    "b95f0e2628",
-    "27a6da0138",
-    "b95b36fb80",
-    "66685d5e18",
-    "ec585c8738",
-    "96468b2ba8",
-    "09eb754c98",
-    "67ff6c0768",
-    "0da5a72ad8",
-    "c69fcec578",
-    "94225e3bb0",
-    "2b3905fa90",
-    "8df68eaf48",
-    "aab29c4618",
-    "75e9b56c10",
-    "3ae8cefe58",
-    "7881d4a318",
-    "924cef46a8",
-    "41657ed7c0",
-    "dfb6578fa8",
-    "00c685b8c8",
-    "fe76005ad8",
-    "82a476b8f0",
-    "ba298eefc8",
-    "bab306c9a0",
-    "ba0e5a85f8",
-    "8234a75d00",
-    "fefd0dfa18"
-   ]
-  },
   {
    "id": "WFP-JR129122",
    "agency": "WFP",
