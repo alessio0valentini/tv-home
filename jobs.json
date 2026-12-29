@@ -1,11 +1,11 @@
 {
- "updated": "2026-12-28T22:47:57Z",
- "count": 6,
+ "updated": "2026-12-29T12:48:36Z",
+ "count": 5,
  "scope": "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo",
  "sources": {
   "fao": {
    "ok": true,
-   "count": 2
+   "count": 1
   },
   "wfp": {
    "ok": true,
@@ -51,60 +51,6 @@
   }
  },
  "jobs": [
-  {
-   "id": "FAO-2602481",
-   "agency": "FAO",
-   "title": "Programme Officer (FAO Pandemic Fund Coordinator)",
-   "grade": "P-4",
-   "location": "Rome, Italy",
-   "remote": false,
-   "deadline": "2026-12-28",
-   "url": "https://jobs.fao.org/careersection/fao_external/jobdetail.ftl?job=2602481&lang=en",
-   "source": "fao",
-   "first_seen": "2026-12-07",
-   "fit": 0,
-   "why": "",
-   "no": "",
-   "qr": [
-    "fee2a4a3f8",
-    "829cd28208",
-    "bacf35e2e8",
-    "ba326cfae8",
-    "baefb42ae8",
-    "82778de208",
-    "feaaaaabf8",
-    "005421e000",
-    "9fd8423cb8",
-    "25b0f1d9d0",
-    "526b8f5468",
-    "44acc90478",
-    "133d080b48",
-    "19a7a378c0",
-    "4b51de7ef8",
-    "38568ab360",
-    "a2a6395238",
-    "e5f858d520",
-    "934a9b9028",
-    "48cda1c448",
-    "7e6c50afc0",
-    "784d7150b0",
-    "f7a1c91348",
-    "0c104a93e8",
-    "e73f9bab08",
-    "a0442b5ce0",
-    "e781ba13f8",
-    "ac0a892838",
-    "abe302dff8",
-    "00fd7a48b0",
-    "fec5550a88",
-    "82bd894888",
-    "ba9edbbf98",
-    "bae4f93658",
-    "ba530fd0a8",
-    "825340a2f8",
-    "fea848af48"
-   ]
-  },
   {
    "id": "WFP-JR129398",
    "agency": "WFP",
