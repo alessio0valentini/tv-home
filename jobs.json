@@ -1,11 +1,12 @@
 {
- "updated": "2026-12-30T19:45:48Z",
+ "updated": "2026-12-31T12:29:39Z",
  "count": 5,
  "scope": "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo",
  "sources": {
   "fao": {
-   "ok": true,
-   "count": 1
+   "ok": false,
+   "count": 1,
+   "error": "JSONDecodeError: Expecting value: line 2 column 1 (char 2)"
   },
   "wfp": {
    "ok": true,
