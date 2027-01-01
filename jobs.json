@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T20:01:10Z",
+ "updated": "2027-01-01T12:57:27Z",
  "count": 5,
  "scope": "posti P3 e P4 a Roma o da remoto, scelti sul tuo profilo",
  "sources": {
@@ -45,7 +45,7 @@
   "ilo": {
    "ok": false,
    "count": 0,
-   "error": "RuntimeError: ILO (en_GB): paging got 25 of 28 jobs"
+   "error": "RuntimeError: ILO (en_GB): paging got 24 of 27 jobs"
   },
   "unops": {
    "ok": true,
